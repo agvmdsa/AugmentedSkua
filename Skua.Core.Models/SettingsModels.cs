@@ -166,6 +166,35 @@ public class SharedSettings
     [JsonExtensionData]
     public Dictionary<string, object>? ExtensionData { get; set; }
 
+    private const string _legacyDefaultTheme = "Skua,Dark,#FF607D8B,#FF607D8B,#FF000000,#FF000000,true,4.5,Medium,All";
+
+    private static readonly string[] _skuaLinkThemes =
+    {
+        "SkuaLink Light,Light,#FF3B0C30,#FFF69A07,#FFFFFDF7,#FF2A1208,paper=#FFFEF0C2,card=#FFFEF7E1,body=#FF16151A,bodylight=#FF5C4A1F,raised=#FFF3E1AB,border=#FFAD8514",
+        "SkuaLink Dark,Dark,#FF7B1964,#FFF69A07,#FFFFFDF7,#FF2A1208,paper=#FF1A0B17,card=#FF2A1124,body=#FFFEF0C2,bodylight=#FFD9C99A,raised=#FF3B1A33,border=#FF94741A"
+    };
+
+    // existing installs keep their stored presets, the SkuaLink ones missing by name are appended
+    private void EnsureSkuaLinkThemes()
+    {
+        DefaultThemes ??= new();
+        foreach (string skuaLinkTheme in _skuaLinkThemes)
+        {
+            string name = skuaLinkTheme.Split(',')[0];
+            bool exists = false;
+            foreach (string? stored in DefaultThemes)
+            {
+                if (stored is not null && string.Equals(stored.Split(',')[0].Trim(), name, StringComparison.OrdinalIgnoreCase))
+                {
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists)
+                DefaultThemes.Add(skuaLinkTheme);
+        }
+    }
+
     public void InitializeDefaults()
     {
         if (string.IsNullOrEmpty(sBG))
@@ -186,7 +215,12 @@ public class SharedSettings
                 "Purple,Dark,#FF9651D6,#FF9651D6,#FFFFFFFF,#FFFFFFFF,true,4.5,Medium,All",
                 "Phonk,Dark,#FFFE27D7,#FF607D8B,#FF000000,#FF000000,true,4.5,Medium,All"
             };
+            // a settings file without any preset is a new install, it starts with the SkuaLink look
+            if (CurrentTheme == _legacyDefaultTheme)
+                CurrentTheme = _skuaLinkThemes[0];
         }
+
+        EnsureSkuaLinkThemes();
 
         if (string.IsNullOrEmpty(CurrentTheme))
             CurrentTheme = "Skua,Dark,#FF607D8B,#FF607D8B,#FF000000,#FF000000,true,4.5,Medium,All";
