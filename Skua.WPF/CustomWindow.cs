@@ -108,6 +108,7 @@ public partial class CustomWindow : Window
         _handle = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
         _hook = new HwndSourceHook(WindowChromePatch.WindowProc);
         _handle.AddHook(_hook);
+        WindowDiagnostics.Attach(this, _handle);
 
         ApplyCornerPreference(_handle.Handle, SquareCorners);
 

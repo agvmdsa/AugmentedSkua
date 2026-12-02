@@ -13,7 +13,10 @@ public static class WindowChromePatch
         switch (msg)
         {
             case 0x0024:
+                WindowDiagnostics.Log("HOOK", $"WindowChromePatch ran, handled-in={handled}");
+                WindowDiagnostics.LogMinMax("patch", hwnd, lParam, "MMI-PATCH-BEFORE");
                 WmGetMinMaxInfo(hwnd, lParam);
+                WindowDiagnostics.LogMinMax("patch", hwnd, lParam, "MMI-PATCH-AFTER");
                 handled = false;
                 break;
         }
