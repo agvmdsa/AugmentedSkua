@@ -4,7 +4,7 @@
 
 # AugmentedSkua
 
-An unofficial fork of [Skua](https://github.com/auqw/Skua), the AQW bot client, with a refreshed launcher look and extra tools.
+An unofficial fork of [Skua](https://github.com/auqw/Skua), the AQW bot client.
 
 ## [Usage](./usage.md) | [Credits](#credits) | [Build Guide](./BUILD.md) | [Upstream Skua](https://github.com/auqw/Skua)
 
@@ -32,7 +32,7 @@ The fork is at an early stage. There is no release yet; you can build it from so
 
 All the credit for Skua goes to its original authors. This fork exists only because of their work.
 
-Skua is the successor to [RBot](https://github.com/rodit/RBot) (originally made by "[rodit](https://github.com/rodit)"), now remade and rebranded by [BrenoHenrike](https://github.com/BrenoHenrike/), with the help of [Lord Exelot](https://github.com/BrenoHenrike/), and a handful of scripters.
+Skua is the successor to [RBot](https://github.com/rodit/RBot) (originally made by "[rodit](https://github.com/rodit)"), now remade and rebranded by [BrenoHenrike](https://github.com/BrenoHenrike/), with the help of Lord Exelot, and a handful of scripters.
 
 ### Contributors
 
@@ -72,22 +72,11 @@ Upstream Skua does not publish a licence file. This fork keeps the original attr
 
 ## Inherited from upstream Skua
 
-The sections below describe upstream Skua. They are kept as written there.
+The sections below describe upstream Skua and are kept as written there, except the data-collection note, which was checked against this fork's code.
 
-### Do we store information online?
+### Does this fork collect data online?
 
-The *only* things that get recorded are: the auto-generated number **(not your actual game user ID)** to identify you, the number of scripts run (stopped & started), and the start and stop timestamps. This can be completely opted out of when first running a script, or you can edit the text file ***“DataCollectionSettings”*** in your `Documents\Skua > DataCollectionSettings.txt`. If you make it look as shown below, it will send absolutely nothing 👍
-
-```txt
-UserID: null
-genericDataConsent: false
-scriptNameConsent: false
-stopTimeConsent: false
-```
-
-### What do we use this data for?
-
-To keep track of what bots are run, how often, how long, and just how popular some bots are.
+Upstream Skua's README describes anonymous usage statistics (an auto-generated number, the scripts run and their start and stop times). The source code of this fork contains no code for that: it has no data-collection settings, no consent options and no endpoint to send them to. The network requests it makes go to GitHub (checking updates, scripts, the About text, changelogs and goals, and the GitHub sign-in) and to the AQW servers (the game and its map files). This was checked by reading the code at the time of the fork; it is not a promise about future changes.
 
 ### For Account Manager
 
