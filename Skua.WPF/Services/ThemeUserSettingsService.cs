@@ -5,6 +5,7 @@ using Skua.Core.Interfaces;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Windows.Media;
 
 namespace Skua.WPF.Services;
 
@@ -67,8 +68,38 @@ public class ThemeUserSettingsService : ObservableObject
             internalTheme.ColorAdjustment = themeItem.UseColorAdjustment ? themeItem.ColorAdjustment : null;
 
         theme.SetBaseTheme(themeItem.BaseTheme);
+        // SetBaseTheme resets every surface color, so the optional ones are applied after it
+        ApplySurfaceColors(theme, themeItem);
         _paletteHelper.SetTheme(theme);
         CurrentTheme = themeItem;
+    }
+
+    private static void ApplySurfaceColors(ITheme theme, ThemeItem themeItem)
+    {
+        if (themeItem.PaperColor is Color paper)
+            theme.Paper = paper;
+        if (themeItem.CardBackgroundColor is Color card)
+            theme.CardBackground = card;
+        if (themeItem.BodyColor is Color body)
+            theme.Body = body;
+        if (themeItem.BodyLightColor is Color bodyLight)
+            theme.BodyLight = bodyLight;
+        if (themeItem.RaisedColor is Color raised)
+        {
+            theme.ToolBarBackground = raised;
+            theme.ColumnHeader = raised;
+        }
+        if (themeItem.BorderColor is Color border)
+        {
+            theme.Divider = border;
+            theme.TextBoxBorder = border;
+        }
+    }
+
+    // an extra of the current theme is only kept while the live theme still shows it (a base theme switch resets it)
+    private static Color? KeepIfApplied(Color? wanted, Color live)
+    {
+        return wanted is Color color && color == live ? color : null;
     }
 
     public void SaveTheme(string name)
@@ -87,7 +118,13 @@ public class ThemeUserSettingsService : ObservableObject
             PrimaryForegroundColor = theme.PrimaryMid.GetForegroundColor(),
             SecondaryForegroundColor = theme.SecondaryMid.GetForegroundColor(),
             UseColorAdjustment = theme.ColorAdjustment is not null,
-            ColorAdjustment = theme.ColorAdjustment
+            ColorAdjustment = theme.ColorAdjustment,
+            PaperColor = KeepIfApplied(CurrentTheme.PaperColor, theme.Paper),
+            CardBackgroundColor = KeepIfApplied(CurrentTheme.CardBackgroundColor, theme.CardBackground),
+            BodyColor = KeepIfApplied(CurrentTheme.BodyColor, theme.Body),
+            BodyLightColor = KeepIfApplied(CurrentTheme.BodyLightColor, theme.BodyLight),
+            RaisedColor = KeepIfApplied(CurrentTheme.RaisedColor, theme.ColumnHeader),
+            BorderColor = KeepIfApplied(CurrentTheme.BorderColor, theme.Divider)
         };
 
         SaveTheme(themeItem);
