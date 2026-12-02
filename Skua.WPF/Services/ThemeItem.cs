@@ -133,6 +133,10 @@ public class ThemeItem
         return bob.ToString();
     }
 
+    // the preset buttons show the surface of a theme that has one, the primary color otherwise
+    public Color PreviewBackgroundColor => PaperColor ?? PrimaryColor;
+    public Color PreviewForegroundColor => PaperColor is not null ? BodyColor ?? PrimaryForegroundColor : PrimaryForegroundColor;
+
     public bool HasSurfaceColors => PaperColor is not null
                                     || CardBackgroundColor is not null
                                     || BodyColor is not null

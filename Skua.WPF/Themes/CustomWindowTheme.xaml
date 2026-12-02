@@ -4,6 +4,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="clr-namespace:Skua.WPF">
 
+    <!--  the gold edge of the SkuaLink themes is set at runtime by ThemeUserSettingsService, the other themes keep this gray  -->
+    <SolidColorBrush x:Key="SkuaWindowBorderBrush" Color="DimGray" />
+
     <Style x:Key="CustomWindow" TargetType="{x:Type local:CustomWindow}">
         <Setter Property="Background" Value="{DynamicResource MaterialDesignBackground}" />
         <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
@@ -20,7 +23,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="local:CustomWindow">
-                    <Border x:Name="WindowBorder" BorderBrush="DimGray" BorderThickness="1" CornerRadius="10" Background="{DynamicResource MaterialDesignBackground}">
+                    <Border x:Name="WindowBorder" BorderBrush="{DynamicResource SkuaWindowBorderBrush}" BorderThickness="1" CornerRadius="10" Background="{DynamicResource MaterialDesignBackground}">
                         <Grid x:Name="WindowClip">
                             <Grid.Clip>
                                 <RectangleGeometry RadiusX="9" RadiusY="9" Rect="0,0,10000,10000" />

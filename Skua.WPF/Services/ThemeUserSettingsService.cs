@@ -5,6 +5,7 @@ using Skua.Core.Interfaces;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Windows;
 using System.Windows.Media;
 
 namespace Skua.WPF.Services;
@@ -71,6 +72,7 @@ public class ThemeUserSettingsService : ObservableObject
         // SetBaseTheme resets every surface color, so the optional ones are applied after it
         ApplySurfaceColors(theme, themeItem);
         _paletteHelper.SetTheme(theme);
+        SetWindowBorder(themeItem);
         CurrentTheme = themeItem;
     }
 
@@ -94,6 +96,17 @@ public class ThemeUserSettingsService : ObservableObject
             theme.Divider = border;
             theme.TextBoxBorder = border;
         }
+    }
+
+    private static void SetWindowBorder(ThemeItem themeItem)
+    {
+        if (Application.Current is null)
+            return;
+
+        // CustomWindowTheme.xaml declares the gray default, this overrides it at application level
+        Application.Current.Resources["SkuaWindowBorderBrush"] = themeItem.BorderColor is Color border
+            ? new SolidColorBrush(border)
+            : Brushes.DimGray;
     }
 
     // an extra of the current theme is only kept while the live theme still shows it (a base theme switch resets it)
