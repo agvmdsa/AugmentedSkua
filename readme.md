@@ -1,29 +1,82 @@
 <div align="center">
 
-![Skua Icon](https://raw.githubusercontent.com/auqw/Skua/refs/heads/master/SkuaIcon.ico)
+![Skua Icon](./SkuaIcon.ico)
 
-## [Usage](./usage.md) | [Contributors](#contributors) | [Build Guide](./BUILD.md) | [Support](#skua-developers)
+# AugmentedSkua
+
+An unofficial fork of [Skua](https://github.com/auqw/Skua), the AQW bot client.
+
+## [Usage](./usage.md) | [Credits](#credits) | [Build Guide](./BUILD.md) | [Upstream Skua](https://github.com/auqw/Skua)
 
 </div>
 
-### About Skua
+## About this fork
 
-Skua is the successor to [RBot](https://github.com/rodit/RBot) (originally made by "[rodit](https://github.com/rodit)"), now remade and rebranded by [BrenoHenrike](https://github.com/BrenoHenrike/), with the help of [Lord Exelot](https://github.com/BrenoHenrike/), and a handful of scripters. It is a third-party client made by the people mentioned above. It also has many "features" and quirks. Overall, it will make this glorified flash game on steroids a piece of cake.
+AugmentedSkua is a fork of [auqw/Skua](https://github.com/auqw/Skua), maintained by [agvmdsa](https://github.com/agvmdsa). It is based on the upstream `master` branch at the time of forking, which was Skua version 1.4.6.0.
 
-### Do we store information online?
+This is **not** the official Skua. It is not affiliated with or endorsed by the Skua developers, nor by Artix Entertainment or AdventureQuest Worlds. For the official client, issues and community, please go to the [upstream project](https://github.com/auqw/Skua).
 
-The *only* things that get recorded are: the auto-generated number **(not your actual game user ID)** to identify you, the number of scripts run (stopped & started), and the start and stop timestamps. This can be completely opted out of when first running a script, or you can edit the text file ***“DataCollectionSettings”*** in your `Documents\Skua > DataCollectionSettings.txt`. If you make it look as shown below, it will send absolutely nothing 👍
+The fork is at an early stage. There is no release yet; you can build it from source by following the [Build Guide](./BUILD.md).
 
-```txt
-UserID: null
-genericDataConsent: false
-scriptNameConsent: false
-stopTimeConsent: false
-```
+## What is different in this fork
 
-### What do we use this data for?
+- **SkuaLink themes.** Two new built-in themes, SkuaLink Light (parchment) and SkuaLink Dark (plum), in the Themes tab of the Manager and in Options > Application Themes of the client. The original themes (Skua, RBot, Grimoire, Purple and Phonk) are unchanged.
 
-To keep track of what bots are run, how often, how long, and just how popular some bots are.
+Apart from these themes and this README, the code matches upstream Skua 1.4.6.0.
+
+**Planned, not released yet:**
+
+- A tab that tracks dailies, weeklies and ultras.
+
+## Credits
+
+All the credit for Skua goes to its original authors. This fork exists only because of their work.
+
+Skua is the successor to [RBot](https://github.com/rodit/RBot) (originally made by "[rodit](https://github.com/rodit)"), now remade and rebranded by [BrenoHenrike](https://github.com/BrenoHenrike/), with the help of Lord Exelot, and a handful of scripters.
+
+### Contributors
+
+- **Breno Henrike**, the artist of Skua.
+- **SharpTheNightmare**, Lead Developer from 1.2.4.0-Current.
+- **Lord Exelot**, Ex scripts manager.
+- **Tato**, the current scripts manager and Skua Discord owner.
+- **Skua Heroes**, the script makers and helpers.
+- **Boaters** are the ones who sail overnight using Skua and help the Skua team to improve, thanks to their feedback and suggestions **which is you**.
+
+The contributors of the upstream repository are listed at <https://github.com/auqw/Skua/graphs/contributors>. All original code belongs to its authors.
+
+### Support the original Skua developers
+
+The links below are for the original Skua project and its developers, not for this fork.
+
+#### [Skua Discord](https://discord.com/invite/CKKbk2zr3p) Join the community and get help with Skua
+
+#### For questions or help, go to the [#skua-help](https://discord.com/channels/1090693457586176013/1090741396970938399) channel
+
+### Skua Developers
+
+Skua developers need your support to improve Skua. You can donate or sponsor us by clicking the PayPal link below. Thank you for your support.
+
+#### purple/SharpTheNightmare (Current Dev)
+
+- [Ko-Fi](https://ko-fi.com/sharpthenightmare)
+- ETH: `0xd66fb89f503c9c14093479178d817c9e87d7c0de`
+
+#### [Breno Henrike's PayPal (Inactive) (Creator)](https://www.paypal.com/donate?hosted_button_id=QVQ4Q7XSH9VBY)
+
+#### [Lord Exelot's PayPal (Inactive) (Brief work on Skua, Ex Scripts Manager)](https://www.paypal.me/LordExelot)
+
+## License
+
+Upstream Skua does not publish a licence file. This fork keeps the original attribution and history intact, and the rights in the original code remain with its authors. If you are an author and want anything changed or removed, please open an issue on [this repository](https://github.com/agvmdsa/AugmentedSkua/issues).
+
+## Inherited from upstream Skua
+
+The sections below describe upstream Skua and are kept as written there, except the data-collection note, which was checked against this fork's code.
+
+### Does this fork collect data online?
+
+Upstream Skua's README describes anonymous usage statistics (an auto-generated number, the scripts run and their start and stop times). The source code of this fork contains no code for that: it has no data-collection settings, no consent options and no endpoint to send them to. The network requests it makes go to GitHub (checking updates, scripts, the About text, changelogs and goals, and the GitHub sign-in) and to the AQW servers (the game and its map files). This was checked by reading the code at the time of the fork; it is not a promise about future changes.
 
 ### For Account Manager
 
@@ -40,29 +93,3 @@ Your **Account Info** will be stored only in your **appdata** and never shown an
 - **0ScriptName.cs** are basically "Do everything required for this script."
 - If you wanted to have a new farming script that doesn't exist, though, please request it
 in the Discord
-
-### [Skua Discord](https://discord.com/invite/CKKbk2zr3p) Join the community and get help with Skua
-
-### For questions or help, go to the [#skua-help](https://discord.com/channels/1090693457586176013/1090741396970938399) channel
-
-## Skua Developers
-
-Skua developers need your support to improve Skua. You can donate or sponsor us by clicking the PayPal link below. Thank you for your support.
-
-### purple/SharpTheNightmare (Current Dev)
-
-- [Ko-Fi](https://ko-fi.com/sharpthenightmare)
-- ETH: `0xd66fb89f503c9c14093479178d817c9e87d7c0de`
-
-### [Breno Henrike's PayPal (Inactive) (Creator)](https://www.paypal.com/donate?hosted_button_id=QVQ4Q7XSH9VBY)
-
-### [Lord Exelot's PayPal (Inactive) (Brief work on Skua, Ex Scripts Manager)](www.paypal.me/LordExelot)
-
-## Contributors
-
-- **Breno Henrike**, the artist of Skua.
-- **SharpTheNightmare**, Lead Developer from 1.2.4.0-Current.
-- **Lord Exelot**, Ex scripts manager.
-- **Tato**, the current scripts manager and Skua Discord owner.
-- **Skua Heroes**, the script makers and helpers.
-- **Boaters** are the ones who sail overnight using Skua and help the Skua team to improve, thanks to their feedback and suggestions **which is you**.
