@@ -36,7 +36,12 @@ public class ThemeUserSettingsService : ObservableObject
             return new();
         List<ThemeItem> themes = new();
         foreach (string? themeString in themeStrings)
-            themes.Add(ThemeItem.FromString(themeString));
+        {
+            ThemeItem themeItem = ThemeItem.FromString(themeString);
+            // a corrupt stored string must not become a visible preset
+            if (themeItem.Name is not ("Null" or "Error"))
+                themes.Add(themeItem);
+        }
 
         return themes;
     }
@@ -80,7 +85,11 @@ public class ThemeUserSettingsService : ObservableObject
     private static void ApplySurfaceColors(ITheme theme, ThemeItem themeItem)
     {
         if (themeItem.PaperColor is Color paper)
+        {
             theme.Paper = paper;
+            // the window itself reads Background, the paper extra is the window color
+            theme.Background = paper;
+        }
         if (themeItem.CardBackgroundColor is Color card)
             theme.CardBackground = card;
         if (themeItem.BodyColor is Color body)
