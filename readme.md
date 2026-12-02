@@ -20,13 +20,13 @@ The fork is at an early stage. There is no release yet; you can build it from so
 
 ## What is different in this fork
 
-**Status:** no changes to the code have been merged yet. Right now this repository matches upstream Skua 1.4.6.0, apart from this README.
+- **SkuaLink themes.** Two new built-in themes, SkuaLink Light (parchment) and SkuaLink Dark (plum), in the Themes tab of the Manager and in Options > Application Themes of the client. The original themes (Skua, RBot, Grimoire, Purple and Phonk) are unchanged.
+
+Apart from these themes and this README, the code matches upstream Skua 1.4.6.0.
 
 **Planned, not released yet:**
 
-- SkuaLink-style light and dark themes for the launcher, selectable in Application Themes.
 - A tab that tracks dailies, weeklies and ultras.
-- A fix for maximizing the window across monitors of different resolution.
 
 ## Credits
 
