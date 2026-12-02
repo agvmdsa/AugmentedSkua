@@ -73,6 +73,7 @@ public class ThemeUserSettingsService : ObservableObject
         ApplySurfaceColors(theme, themeItem);
         _paletteHelper.SetTheme(theme);
         SetWindowBorder(themeItem);
+        SetThemedTitleBar(themeItem);
         CurrentTheme = themeItem;
     }
 
@@ -107,6 +108,15 @@ public class ThemeUserSettingsService : ObservableObject
         Application.Current.Resources["SkuaWindowBorderBrush"] = themeItem.BorderColor is Color border
             ? new SolidColorBrush(border)
             : Brushes.DimGray;
+    }
+
+    private static void SetThemedTitleBar(ThemeItem themeItem)
+    {
+        if (Application.Current is null)
+            return;
+
+        // CustomWindowTheme.xaml declares False; the title bar band reads the live primary brushes, so no theme changed hook is needed
+        Application.Current.Resources["SkuaThemedTitleBar"] = themeItem.HasSurfaceColors;
     }
 
     // an extra of the current theme is only kept while the live theme still shows it (a base theme switch resets it)

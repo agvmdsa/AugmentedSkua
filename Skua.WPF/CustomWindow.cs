@@ -71,6 +71,18 @@ public partial class CustomWindow : Window
     public static readonly DependencyProperty SquareCornersProperty =
         DependencyProperty.Register("SquareCorners", typeof(bool), typeof(CustomWindow), new PropertyMetadata(false, SquareCorners_Changed));
 
+    /// <summary>
+    /// Dependency property to set if the title bar is a colored band with light text (SkuaLink themes).
+    /// Follows the "SkuaThemedTitleBar" resource.
+    /// </summary>
+    public bool ThemedTitleBar
+    {
+        get => (bool)GetValue(ThemedTitleBarProperty); set => SetValue(ThemedTitleBarProperty, value);
+    }
+
+    public static readonly DependencyProperty ThemedTitleBarProperty =
+        DependencyProperty.Register("ThemedTitleBar", typeof(bool), typeof(CustomWindow), new PropertyMetadata(false));
+
     static CustomWindow()
     {
         DefaultStyleKeyProperty.OverrideMetadata(
