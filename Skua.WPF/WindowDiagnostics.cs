@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.IO;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Forms.Integration;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -19,17 +20,33 @@ internal static class WindowDiagnostics
 {
     private static readonly object _lock = new();
     private static readonly string _path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Skua", "maximize-diagnostics.log");
-    private const long MaxFileBytes = 2L * 1024 * 1024;
-    private const long MaxProcessBytes = 1024L * 1024;
+    private const long MaxFileBytes = 8L * 1024 * 1024;
+    private const long MaxProcessBytes = 4L * 1024 * 1024;
     private static readonly BlockingCollection<string> _queue = new(2000);
     private static Thread? _writer;
     private static long _enqueuedBytes;
     private static bool _capReported;
+    private const long ThrottleMs = 250;
+    private static readonly ConditionalWeakTable<Window, Probe> _probes = new();
     private static int _sequence;
+    private static long _dropped;
     private static bool _headerWritten;
-    private static int _lastCx = -1;
-    private static int _lastCy = -1;
-    private static IntPtr _lastMonitor = IntPtr.Zero;
+
+    // One per window. The window keeps it (and therefore the hook delegate) alive: HwndSource holds public hooks weakly.
+    private sealed class Probe
+    {
+        public Window Window = null!;
+        public string Name = string.Empty;
+        public HwndSourceHook? Hook;
+        public DispatcherTimer? Timer;
+        public string? TimerTag;
+        public int ChangingCx = -1, ChangingCy = -1, ChangedCx = -1, ChangedCy = -1;
+        public IntPtr ChangingMonitor, ChangedMonitor;
+        public long LastSizeMs, LastLocationMs;
+        public long LastSizeType = -1;
+        public IntPtr LastSizeMonitor, LastLocationMonitor;
+        public string? PendingSuggested;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct POINT { public int X; public int Y; }
@@ -61,50 +78,111 @@ internal static class WindowDiagnostics
     [DllImport("user32.dll")] private static extern IntPtr GetWindowDpiAwarenessContext(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern int GetAwarenessFromDpiAwarenessContext(IntPtr value);
     [DllImport("user32.dll")] private static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr clip, MonitorEnumProc proc, IntPtr data);
+    [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT pt);
+    [DllImport("user32.dll")] private static extern IntPtr GetThreadDpiAwarenessContext();
+    [DllImport("user32.dll")] private static extern bool AreDpiAwarenessContextsEqual(IntPtr a, IntPtr b);
+    [DllImport("user32.dll")] private static extern int GetSystemMetricsForDpi(int index, uint dpi);
+    [DllImport("shcore.dll")] private static extern int GetProcessDpiAwareness(IntPtr process, out int awareness);
     [DllImport("shcore.dll")] private static extern int GetDpiForMonitor(IntPtr hMonitor, int dpiType, out uint dpiX, out uint dpiY);
 
     // Called once per window from CustomWindow_SourceInitialized, after the real WindowChromePatch hook was added.
-    // The hook added last runs first, so this one sees every message before WindowChromePatch, WindowChrome and WPF's own handler.
+    // AddHook inserts at the front of the PUBLIC hook list, so this hook sees a message before WindowChromePatch. The order of
+    // WPF's internal handlers and of WindowChrome's worker hook is NOT guaranteed: MMI-IN is "as it reaches the first public hook".
+    // The final applied outcome is only known from POSCHANGING / POSCHANGED / SETTLED.
     public static void Attach(Window window, HwndSource source)
     {
+        Probe? probe = null;
         try
         {
-            string name = Describe(window);
-            WriteHeader(source.Handle);
-            Log("ATTACH", $"{name} hwnd=0x{source.Handle.ToInt64():X} awareness={AwarenessName(source.Handle)} wpfDpi={VisualTreeHelper.GetDpi(window).PixelsPerInchX:0}");
+            probe = new Probe { Window = window, Name = Describe(window) };
+            _probes.Add(window, probe);
+            Probe p = probe;
 
             // observe only: never sets handled and never touches a message
-            source.AddHook((IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) =>
+            p.Hook = (IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) =>
             {
                 try
                 {
-                    OnMessage(name, hwnd, msg, wParam, lParam);
+                    OnMessage(p, hwnd, msg, wParam, lParam);
                 }
                 catch
                 {
                     // diagnostics must never break the window
                 }
                 return IntPtr.Zero;
-            });
+            };
+            source.AddHook(p.Hook);
+        }
+        catch
+        {
+            // diagnostics must never break the window
+        }
 
+        try
+        {
+            WriteHeader();
+            string name = probe?.Name ?? Describe(window);
+            Log("ATTACH", $"{name} hwnd=0x{source.Handle.ToInt64():X} awareness={ContextName(GetWindowDpiAwarenessContext(source.Handle))} windowDpi={GetDpiForWindow(source.Handle)} wpfDpi={VisualTreeHelper.GetDpi(window).PixelsPerInchX:0}");
+        }
+        catch
+        {
+            // diagnostics must never break the window
+        }
+
+        if (probe is null)
+            return;
+
+        try
+        {
+            Probe p = probe;
             window.StateChanged += (_, _) =>
             {
                 try
                 {
                     LogState(window, "STATE", $"WindowState={window.WindowState}");
-                    LogLater(window, "SETTLED");
+                    Schedule(p, "SETTLED");
                 }
                 catch
                 {
                     // diagnostics must never break the window
                 }
             };
-            window.LocationChanged += (_, _) => LogState(window, "LOCATION", string.Empty);
+            window.LocationChanged += (_, _) =>
+            {
+                try
+                {
+                    IntPtr hwnd = new WindowInteropHelper(window).Handle;
+                    IntPtr monitor = hwnd == IntPtr.Zero ? IntPtr.Zero : MonitorFromWindow(hwnd, 2);
+                    long now = Environment.TickCount64;
+                    if (monitor != p.LastLocationMonitor || now - p.LastLocationMs >= ThrottleMs)
+                    {
+                        p.LastLocationMonitor = monitor;
+                        p.LastLocationMs = now;
+                        LogState(window, "LOCATION", string.Empty);
+                    }
+                }
+                catch
+                {
+                    // diagnostics must never break the window
+                }
+            };
+            window.SizeChanged += (_, _) =>
+            {
+                try
+                {
+                    Schedule(p, "SETTLED-SIZE");
+                }
+                catch
+                {
+                    // diagnostics must never break the window
+                }
+            };
             window.DpiChanged += (_, e) =>
             {
                 try
                 {
-                    Log("DPI-WPF", $"{name} old={e.OldDpi.PixelsPerInchX:0} new={e.NewDpi.PixelsPerInchX:0}");
+                    Log("DPI-WPF", $"{p.Name} old={e.OldDpi.PixelsPerInchX:0} new={e.NewDpi.PixelsPerInchX:0} windowDpi={GetDpiForWindow(new WindowInteropHelper(window).Handle)}");
+                    Schedule(p, "SETTLED-DPI");
                 }
                 catch
                 {
@@ -136,7 +214,7 @@ internal static class WindowDiagnostics
         IntPtr monitor = MonitorFromWindow(hwnd, 2);
         MONITORINFO mi = new() { cbSize = Marshal.SizeOf<MONITORINFO>() };
         GetMonitorInfo(monitor, ref mi);
-        Log(stage, $"{name} maxSize={m.ptMaxSize.X}x{m.ptMaxSize.Y} maxPos={m.ptMaxPosition.X},{m.ptMaxPosition.Y} maxTrack={m.ptMaxTrackSize.X}x{m.ptMaxTrackSize.Y} minTrack={m.ptMinTrackSize.X}x{m.ptMinTrackSize.Y} monitor=0x{monitor.ToInt64():X} rcMonitor={Text(mi.rcMonitor)} rcWork={Text(mi.rcWork)} windowDpi={GetDpiForWindow(hwnd)} monitorDpi={MonitorDpi(monitor)}");
+        Log(stage, $"{name} maxSize={m.ptMaxSize.X}x{m.ptMaxSize.Y} maxPos={m.ptMaxPosition.X},{m.ptMaxPosition.Y} maxTrack={m.ptMaxTrackSize.X}x{m.ptMaxTrackSize.Y} minTrack={m.ptMinTrackSize.X}x{m.ptMinTrackSize.Y} monitor=0x{monitor.ToInt64():X} cursorMonitor=0x{CursorMonitor().ToInt64():X} rcMonitor={Text(mi.rcMonitor)} rcWork={Text(mi.rcWork)} windowDpi={GetDpiForWindow(hwnd)} monitorDpi={MonitorDpi(monitor)}");
     }
 
     public static void Log(string tag, string text)
@@ -151,13 +229,17 @@ internal static class WindowDiagnostics
                         return;
                     _capReported = true;
                     tag = "CAPPED";
-                    text = "per-process log cap reached, further lines of this process are dropped";
+                    text = $"per-process log cap reached, further lines of this process are dropped (queue-dropped before: {_dropped})";
                 }
+
+                if (_dropped > 0 && _queue.TryAdd($"{DateTime.Now:HH:mm:ss.fff} #---- T{Environment.CurrentManagedThreadId} DROPPED {_dropped} lines were lost because the writer queue was full{Environment.NewLine}"))
+                    _dropped = 0;
 
                 string line = $"{DateTime.Now:HH:mm:ss.fff} #{++_sequence:D4} T{Environment.CurrentManagedThreadId} {tag} {text}{Environment.NewLine}";
                 _enqueuedBytes += line.Length;
                 EnsureWriter();
-                _queue.TryAdd(line);
+                if (!_queue.TryAdd(line))
+                    _dropped++;
             }
         }
         catch
@@ -218,8 +300,14 @@ internal static class WindowDiagnostics
         }
     }
 
-    private static void OnMessage(string name, IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam)
+    private static IntPtr CursorMonitor()
     {
+        return GetCursorPos(out POINT pt) ? MonitorFromPoint(pt, 2) : IntPtr.Zero;
+    }
+
+    private static void OnMessage(Probe probe, IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam)
+    {
+        string name = probe.Name;
         switch (msg)
         {
             case 0x0024:
@@ -233,26 +321,62 @@ internal static class WindowDiagnostics
                 break;
 
             case 0x0005:
-                Log("WM_SIZE", $"{name} type={wParam.ToInt64()} client={(int)(lParam.ToInt64() & 0xFFFF)}x{(int)((lParam.ToInt64() >> 16) & 0xFFFF)}");
-                break;
+                {
+                    // maximize/restore and monitor changes are always logged; during an interactive resize at most every 250 ms
+                    IntPtr sizeMonitor = MonitorFromWindow(hwnd, 2);
+                    long type = wParam.ToInt64();
+                    long now = Environment.TickCount64;
+                    if (type != probe.LastSizeType || sizeMonitor != probe.LastSizeMonitor || now - probe.LastSizeMs >= ThrottleMs)
+                    {
+                        probe.LastSizeType = type;
+                        probe.LastSizeMonitor = sizeMonitor;
+                        probe.LastSizeMs = now;
+                        Log("WM_SIZE", $"{name} type={type} client={(int)(lParam.ToInt64() & 0xFFFF)}x{(int)((lParam.ToInt64() >> 16) & 0xFFFF)} monitor=0x{sizeMonitor.ToInt64():X}");
+                    }
+                    break;
+                }
 
             case 0x0046:
             case 0x0047:
-                WINDOWPOS wp = Marshal.PtrToStructure<WINDOWPOS>(lParam);
-                IntPtr monitor = MonitorFromWindow(hwnd, 2);
-                if (wp.cx != _lastCx || wp.cy != _lastCy || monitor != _lastMonitor)
                 {
-                    _lastCx = wp.cx;
-                    _lastCy = wp.cy;
-                    _lastMonitor = monitor;
-                    Log(msg == 0x0046 ? "POSCHANGING" : "POSCHANGED", $"{name} x={wp.x} y={wp.y} cx={wp.cx} cy={wp.cy} flags=0x{wp.flags:X} monitor=0x{monitor.ToInt64():X}");
+                    bool changing = msg == 0x0046;
+                    WINDOWPOS wp = Marshal.PtrToStructure<WINDOWPOS>(lParam);
+                    IntPtr monitor = MonitorFromWindow(hwnd, 2);
+                    int lastCx = changing ? probe.ChangingCx : probe.ChangedCx;
+                    int lastCy = changing ? probe.ChangingCy : probe.ChangedCy;
+                    IntPtr lastMonitor = changing ? probe.ChangingMonitor : probe.ChangedMonitor;
+                    if (wp.cx != lastCx || wp.cy != lastCy || monitor != lastMonitor)
+                    {
+                        if (changing)
+                        {
+                            probe.ChangingCx = wp.cx;
+                            probe.ChangingCy = wp.cy;
+                            probe.ChangingMonitor = monitor;
+                        }
+                        else
+                        {
+                            probe.ChangedCx = wp.cx;
+                            probe.ChangedCy = wp.cy;
+                            probe.ChangedMonitor = monitor;
+                        }
+                        Log(changing ? "POSCHANGING" : "POSCHANGED", $"{name} x={wp.x} y={wp.y} cx={wp.cx} cy={wp.cy} flags=0x{wp.flags:X} monitor=0x{monitor.ToInt64():X} cursorMonitor=0x{CursorMonitor().ToInt64():X}");
+                    }
+
+                    if (!changing && probe.PendingSuggested is not null)
+                    {
+                        Log("DPI-APPLIED", $"{name} suggested={probe.PendingSuggested} applied=({wp.x},{wp.y},{wp.x + wp.cx},{wp.y + wp.cy}) windowDpi={GetDpiForWindow(hwnd)} wpfDpi={VisualTreeHelper.GetDpi(probe.Window).PixelsPerInchX:0}");
+                        probe.PendingSuggested = null;
+                    }
+                    break;
                 }
-                break;
 
             case 0x02E0:
-                RECT suggested = Marshal.PtrToStructure<RECT>(lParam);
-                Log("DPICHANGED", $"{name} newDpi={(int)(wParam.ToInt64() & 0xFFFF)} suggested={Text(suggested)}");
-                break;
+                {
+                    RECT suggested = Marshal.PtrToStructure<RECT>(lParam);
+                    probe.PendingSuggested = Text(suggested);
+                    Log("DPICHANGED", $"{name} newDpi={(int)(wParam.ToInt64() & 0xFFFF)} suggested={Text(suggested)} windowDpi={GetDpiForWindow(hwnd)} wpfDpiStillSeen={VisualTreeHelper.GetDpi(probe.Window).PixelsPerInchX:0}");
+                    break;
+                }
 
             case 0x007E:
                 Log("DISPCHANGE", $"{name} bpp={wParam.ToInt64()} size={(int)(lParam.ToInt64() & 0xFFFF)}x{(int)((lParam.ToInt64() >> 16) & 0xFFFF)}");
@@ -290,26 +414,40 @@ internal static class WindowDiagnostics
         WINDOWPLACEMENT p = new() { length = Marshal.SizeOf<WINDOWPLACEMENT>() };
         GetWindowPlacement(hwnd, ref p);
         string overshoot = $"overshootL={a.rcWork.Left - w.Left} overshootT={a.rcWork.Top - w.Top} overshootR={w.Right - a.rcWork.Right} overshootB={w.Bottom - a.rcWork.Bottom}";
-        Log(tag, $"{Describe(window)} {extra} state={window.WindowState} winRect={Text(w)} ({w.Right - w.Left}x{w.Bottom - w.Top}) client={c.Right - c.Left}x{c.Bottom - c.Top} monitorByWindow=0x{byWindow.ToInt64():X} work={Text(a.rcWork)} monitorByCenter=0x{byCenter.ToInt64():X} workByCenter={Text(b.rcWork)} {overshoot} windowDpi={GetDpiForWindow(hwnd)} wpfDpi={VisualTreeHelper.GetDpi(window).PixelsPerInchX:0} placementShow={p.showCmd} placementNormal={Text(p.rcNormalPosition)} dip={window.Left:0.#},{window.Top:0.#} {window.Width:0.#}x{window.Height:0.#} actual={window.ActualWidth:0.#}x{window.ActualHeight:0.#}");
+        string overshootCenter = $"overshootCenterL={b.rcWork.Left - w.Left} overshootCenterT={b.rcWork.Top - w.Top} overshootCenterR={w.Right - b.rcWork.Right} overshootCenterB={w.Bottom - b.rcWork.Bottom}";
+        uint dpi = GetDpiForWindow(hwnd);
+        string frame = $"sizeFrame={GetSystemMetricsForDpi(32, dpi)} paddedBorder={GetSystemMetricsForDpi(92, dpi)}";
+        Log(tag, $"{Describe(window)} {extra} state={window.WindowState} winRect={Text(w)} ({w.Right - w.Left}x{w.Bottom - w.Top}) client={c.Right - c.Left}x{c.Bottom - c.Top} monitorByWindow=0x{byWindow.ToInt64():X} work={Text(a.rcWork)} monitorByCenter=0x{byCenter.ToInt64():X} workByCenter={Text(b.rcWork)} {overshoot} {overshootCenter} {frame} windowDpi={dpi} wpfDpi={VisualTreeHelper.GetDpi(window).PixelsPerInchX:0} placementShow={p.showCmd} placementNormal={Text(p.rcNormalPosition)} dip={window.Left:0.#},{window.Top:0.#} {window.Width:0.#}x{window.Height:0.#} actual={window.ActualWidth:0.#}x{window.ActualHeight:0.#}");
     }
 
-    private static void LogLater(Window window, string tag)
+    // Debounced: logs the window state and the Flash host 500 ms after the last state, size or DPI change.
+    private static void Schedule(Probe probe, string tag)
     {
-        DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
-        timer.Tick += (_, _) =>
+        if (probe.TimerTag is null || tag != "SETTLED-SIZE")
+            probe.TimerTag = tag;
+
+        if (probe.Timer is null)
         {
-            try
+            probe.Timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            probe.Timer.Tick += (_, _) =>
             {
-                timer.Stop();
-                LogState(window, tag, "after 500 ms");
-                LogFlashHost(window);
-            }
-            catch
-            {
-                // diagnostics must never break the window
-            }
-        };
-        timer.Start();
+                try
+                {
+                    probe.Timer.Stop();
+                    string fired = probe.TimerTag ?? "SETTLED";
+                    probe.TimerTag = null;
+                    LogState(probe.Window, fired, "after 500 ms");
+                    LogFlashHost(probe.Window);
+                }
+                catch
+                {
+                    // diagnostics must never break the window
+                }
+            };
+        }
+
+        probe.Timer.Stop();
+        probe.Timer.Start();
     }
 
     private static void LogFlashHost(Window window)
@@ -330,7 +468,22 @@ internal static class WindowDiagnostics
         if (host is null)
             return;
 
-        string child = host.Child is null ? "no child" : $"child={host.Child.Width}x{host.Child.Height} childHandle=0x{host.Child.Handle.ToInt64():X} childDpi={(host.Child.IsHandleCreated ? GetDpiForWindow(host.Child.Handle) : 0)}";
+        string child = "no child";
+        if (host.Child is not null)
+        {
+            // never touch Handle unless it exists: reading it would force the handle to be created
+            if (host.Child.IsHandleCreated)
+            {
+                IntPtr childHandle = host.Child.Handle;
+                GetClientRect(childHandle, out RECT cc);
+                child = $"child={host.Child.Width}x{host.Child.Height} childClient={cc.Right - cc.Left}x{cc.Bottom - cc.Top} childHandle=0x{childHandle.ToInt64():X} childDpi={GetDpiForWindow(childHandle)}";
+            }
+            else
+            {
+                child = $"child={host.Child.Width}x{host.Child.Height} childHandle=none";
+            }
+        }
+
         Log("FLASH", $"{Describe(window)} hostActual={host.ActualWidth:0.#}x{host.ActualHeight:0.#} {child}");
     }
 
@@ -348,11 +501,11 @@ internal static class WindowDiagnostics
         return default;
     }
 
-    private static void WriteHeader(IntPtr hwnd)
+    private static void WriteHeader()
     {
         try
         {
-            WriteHeaderCore(hwnd);
+            WriteHeaderCore();
         }
         catch
         {
@@ -360,7 +513,7 @@ internal static class WindowDiagnostics
         }
     }
 
-    private static void WriteHeaderCore(IntPtr hwnd)
+    private static void WriteHeaderCore()
     {
         lock (_lock)
         {
@@ -369,7 +522,9 @@ internal static class WindowDiagnostics
             _headerWritten = true;
         }
 
-        Log("HDR", $"process={Environment.ProcessPath} pid={Environment.ProcessId} os={Environment.OSVersion} dotnet={Environment.Version} time={DateTimeOffset.Now:O}");
+        Log("HDR", $"process={Path.GetFileName(Environment.ProcessPath)} pid={Environment.ProcessId} os={Environment.OSVersion} dotnet={Environment.Version} time={DateTimeOffset.Now:O}");
+        string process = GetProcessDpiAwareness(IntPtr.Zero, out int awareness) == 0 ? awareness switch { 0 => "unaware", 1 => "system", 2 => "per-monitor", _ => $"unknown({awareness})" } : "?";
+        Log("AWARE", $"processAwareness={process} threadContext={ContextName(GetThreadDpiAwarenessContext())}");
         EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr monitor, IntPtr hdc, ref RECT rect, IntPtr data) =>
         {
             MONITORINFO mi = new() { cbSize = Marshal.SizeOf<MONITORINFO>() };
@@ -381,18 +536,22 @@ internal static class WindowDiagnostics
 
     private static string MonitorDpi(IntPtr monitor)
     {
-        return GetDpiForMonitor(monitor, 0, out uint x, out uint y) == 0 ? $"{x}x{y}" : "?";
+        // effective DPI is virtualized for a DPI-unaware caller; raw DPI (MDT_RAW_DPI = 2) is the real monitor value
+        string effective = GetDpiForMonitor(monitor, 0, out uint x, out uint y) == 0 ? $"{x}x{y}" : "?";
+        string raw = GetDpiForMonitor(monitor, 2, out uint rx, out uint ry) == 0 ? $"{rx}x{ry}" : "?";
+        return $"{effective} raw={raw}";
     }
 
-    private static string AwarenessName(IntPtr hwnd)
+    private static string ContextName(IntPtr context)
     {
-        return GetAwarenessFromDpiAwarenessContext(GetWindowDpiAwarenessContext(hwnd)) switch
+        // DPI_AWARENESS_CONTEXT handles are the small negative constants below; compare with the API, never by value
+        (long value, string label)[] known = { (-4, "per-monitor-v2"), (-3, "per-monitor-v1"), (-2, "system"), (-1, "unaware"), (-5, "unaware-gdi-scaled") };
+        foreach ((long value, string label) in known)
         {
-            0 => "unaware",
-            1 => "system",
-            2 => "per-monitor",
-            var other => $"unknown({other})"
-        };
+            if (AreDpiAwarenessContextsEqual(context, new IntPtr(value)))
+                return label;
+        }
+        return $"unknown(0x{context.ToInt64():X})";
     }
 
     private static string Describe(Window window)
