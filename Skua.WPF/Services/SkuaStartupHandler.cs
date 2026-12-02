@@ -72,7 +72,12 @@ public sealed class SkuaStartupHandler : IDisposable
             _settingsService.Set("UserGitHubToken", options.GitHubToken);
 
         if (!string.IsNullOrEmpty(options.UseTheme) && options.UseTheme != "no-theme")
-            _themeService.SetCurrentTheme(ThemeItem.FromString(options.UseTheme));
+        {
+            ThemeItem useTheme = ThemeItem.FromString(options.UseTheme);
+            // garbage on the command line must not be applied and saved as the current theme
+            if (useTheme.Name is not ("Null" or "Error"))
+                _themeService.SetCurrentTheme(useTheme);
+        }
 
         return true;
     }

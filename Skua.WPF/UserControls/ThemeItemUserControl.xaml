@@ -12,12 +12,12 @@
     <Grid>
         <Grid Visibility="{Binding Path=CanRemove, RelativeSource={RelativeSource AncestorType=local:ThemeItemUserControl}, Converter={StaticResource InverseBoolToVisConverter}}">
             <Button
-                Background="{Binding PrimaryColor, Converter={StaticResource ColorToBrushConverter}}"
+                Background="{Binding PreviewBackgroundColor, Converter={StaticResource ColorToBrushConverter}}"
                 BorderBrush="{Binding PrimaryColor, Converter={StaticResource ColorToBrushConverter}}"
                 Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl, AncestorLevel=2}, Path=DataContext.SetCurrentThemeCommand}"
                 CommandParameter="{Binding}"
                 Content="{Binding Name}"
-                Foreground="{Binding PrimaryForegroundColor, Converter={StaticResource ColorToBrushConverter}}" />
+                Foreground="{Binding PreviewForegroundColor, Converter={StaticResource ColorToBrushConverter}}" />
         </Grid>
         <Grid Visibility="{Binding CanRemove, RelativeSource={RelativeSource AncestorType=local:ThemeItemUserControl}, Converter={StaticResource BooleanToVisibilityConverter}}">
             <Grid.ColumnDefinitions>
@@ -27,23 +27,23 @@
             <Button
                 materialDesign:ButtonAssist.CornerRadius="2 0 0 2"
                 materialDesign:ShadowAssist.ShadowEdges="Bottom"
-                Background="{Binding PrimaryColor, Converter={StaticResource ColorToBrushConverter}}"
+                Background="{Binding PreviewBackgroundColor, Converter={StaticResource ColorToBrushConverter}}"
                 BorderBrush="{Binding PrimaryColor, Converter={StaticResource ColorToBrushConverter}}"
                 Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl, AncestorLevel=2}, Path=DataContext.SetCurrentThemeCommand}"
                 CommandParameter="{Binding}"
                 Content="{Binding Name}"
-                Foreground="{Binding PrimaryForegroundColor, Converter={StaticResource ColorToBrushConverter}}" />
+                Foreground="{Binding PreviewForegroundColor, Converter={StaticResource ColorToBrushConverter}}" />
             <Button
                 Grid.Column="1"
                 Margin="1,0,0,0"
                 materialDesign:ButtonAssist.CornerRadius="0 2 2 0"
                 materialDesign:ShadowAssist.ShadowEdges="Bottom"
-                Background="{Binding PrimaryColor, Converter={StaticResource ColorToBrushConverter}}"
+                Background="{Binding PreviewBackgroundColor, Converter={StaticResource ColorToBrushConverter}}"
                 BorderBrush="{Binding PrimaryColor, Converter={StaticResource ColorToBrushConverter}}"
                 Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl, AncestorLevel=2}, Path=DataContext.RemoveThemeCommand}"
                 CommandParameter="{Binding}"
                 Content="{materialDesign:PackIcon Kind=Remove}"
-                Foreground="{Binding PrimaryForegroundColor, Converter={StaticResource ColorToBrushConverter}}" />
+                Foreground="{Binding PreviewForegroundColor, Converter={StaticResource ColorToBrushConverter}}" />
         </Grid>
     </Grid>
 </UserControl>
