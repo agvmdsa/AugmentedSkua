@@ -23,6 +23,13 @@
 		    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	    </None>
     </ItemGroup> 
+
+    <ItemGroup>
+        <!-- One copy of the data: the list lives in Skua.App.WPF; the Manager ships it too so its Availability tab works before the client has run. -->
+        <None Include="..\Skua.App.WPF\availability-quests.json" Link="availability-quests.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
 	
 
     <ItemGroup>
