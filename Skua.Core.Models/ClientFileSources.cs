@@ -15,4 +15,7 @@ public static class ClientFileSources
     public static string SkuaQuestsFile { get; } = Path.Combine(SkuaDIR, "QuestData.json");
     public static string SkuaScriptsCommitFile { get; } = Path.Combine(SkuaDIR, "scripts-commit.txt");
     public static string SkuaJunkItemsFile { get; } = Path.Combine(SkuaScriptsDIR, "JunkItems.json");
+    public static string SkuaAvailabilityDIR { get; } = Path.Combine(SkuaDIR, "availability");
+    public static string SkuaAvailabilityQuestsFile { get; } = Path.Combine(SkuaDIR, "availability-quests.json");
+    public static string SkuaAvailabilityOptionsFile { get; } = Path.Combine(SkuaDIR, "availability-options.json");
 }

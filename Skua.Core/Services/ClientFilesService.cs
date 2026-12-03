@@ -53,6 +53,13 @@ public class ClientFilesService : IClientFilesService
                 File.Create(ClientFileSources.SkuaQuestsFile);
         }
 
+        if (!File.Exists(ClientFileSources.SkuaAvailabilityQuestsFile))
+        {
+            string rootAvailabilityFile = Path.Combine(AppContext.BaseDirectory, "availability-quests.json");
+            if (File.Exists(rootAvailabilityFile))
+                File.Copy(rootAvailabilityFile, ClientFileSources.SkuaAvailabilityQuestsFile);
+        }
+
         if (!File.Exists(ClientFileSources.SkuaJunkItemsFile))
         {
             try

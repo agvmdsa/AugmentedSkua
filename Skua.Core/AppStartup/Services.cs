@@ -29,6 +29,7 @@ public static class Services
         services.AddSingleton<IDecamelizer, Decamelizer>();
         services.AddSingleton<IGetScriptsService, GetScriptsService>();
         services.AddSingleton<IProcessService, ProcessStartService>();
+        services.AddSingleton<IAvailabilityStore, AvailabilityStore>();
 
         return services;
     }
