@@ -27,7 +27,7 @@
                 Margin="6"
                 Command="{Binding OpenGHAuthDialogCommand}"
                 DockPanel.Dock="Right"
-                Style="{StaticResource MaterialDesignPaperButton}"
+                Style="{StaticResource SkuaPaperButton}"
                 Visibility="{Binding IsAuthenticated, Converter={StaticResource InverseBoolToVisConverter}}">
                 <Button.Content>
                     <StackPanel Orientation="Horizontal">

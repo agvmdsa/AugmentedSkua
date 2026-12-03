@@ -108,7 +108,7 @@
                             <DataTemplate>
                                 <Border
                                     Background="{DynamicResource PrimaryHueMidBrush}"
-                                    CornerRadius="2"
+                                    CornerRadius="{StaticResource SkuaCornerRadius}"
                                     Padding="5,1"
                                     Margin="0,0,3,2"
                                     Opacity="0.85">

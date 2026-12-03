@@ -17,14 +17,14 @@
             Command="{Binding ShowBotWindowCommand}"
             Content="{materialDesign:PackIcon Kind=Plus}"
             DockPanel.Dock="Right"
-            Style="{StaticResource MaterialDesignFlatButton}" />
+            Style="{StaticResource SkuaFlatButton}" />
 
         <ToggleButton
             x:Name="JumpToggle"
             Height="25"
             Content="Jump"
             DockPanel.Dock="Right"
-            Style="{StaticResource MaterialDesignFlatButton}" />
+            Style="{StaticResource SkuaFlatButton}" />
         <Popup
             HorizontalOffset="-185"
             IsOpen="{Binding ElementName=JumpToggle, Path=IsChecked}"
@@ -43,7 +43,7 @@
             x:Name="AutoToggle"
             Height="25"
             DockPanel.Dock="Right"
-            Style="{StaticResource MaterialDesignFlatButton}">
+            Style="{StaticResource SkuaFlatButton}">
             <ToggleButton.Content>
                 <StackPanel Orientation="Horizontal">
                     <materialDesign:PackIcon Kind="ProgressCheck" Visibility="{Binding AutoViewModel.Auto.IsRunning, Converter={StaticResource BooleanToVisibilityConverter}}" />

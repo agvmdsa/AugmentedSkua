@@ -97,7 +97,7 @@
             Background="{DynamicResource MaterialDesignCardBackground}"
             BorderBrush="{DynamicResource MaterialDesignDivider}"
             BorderThickness="1"
-            CornerRadius="4"
+            CornerRadius="{StaticResource SkuaCornerRadius}"
             Padding="8"
             Margin="0,0,0,6">
             <Grid>
@@ -210,7 +210,7 @@
                             Command="{Binding RemoveAccountsCommand}"
                             ToolTip="Remove Selected">
                             <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatButton}">
+                                <Style TargetType="Button" BasedOn="{StaticResource SkuaFlatButton}">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding SelectedAccountQuant, Converter={StaticResource IntToBooleanConverter}}" Value="True">
@@ -235,7 +235,7 @@
                             Command="{Binding DeselectAllCommand}"
                             ToolTip="Unselect Selected">
                             <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatButton}">
+                                <Style TargetType="Button" BasedOn="{StaticResource SkuaFlatButton}">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding SelectedAccountQuant, Converter={StaticResource IntToBooleanConverter}}" Value="True">
@@ -303,7 +303,7 @@
                             VerticalAlignment="Center"
                             Click="ShowAddAccountButton_Click"
                             ToolTip="Add Account"
-                            Style="{StaticResource MaterialDesignFlatButton}">
+                            Style="{StaticResource SkuaFlatButton}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="Plus" Width="14" Height="14" VerticalAlignment="Center" />
                                 <TextBlock Text="Add Account" FontSize="11" Margin="4,0,0,0" VerticalAlignment="Center" />
@@ -360,7 +360,7 @@
                                 Background="{DynamicResource MaterialDesignPaper}"
                                 BorderBrush="{DynamicResource MaterialDesignDivider}"
                                 BorderThickness="1"
-                                CornerRadius="4"
+                                CornerRadius="{StaticResource SkuaCornerRadius}"
                                 Padding="12"
                                 Effect="{StaticResource MaterialDesignShadowDepth3}">
                                 <Grid>
@@ -415,7 +415,7 @@
                                         Margin="0,8,0,0"
                                         Command="{Binding ClearTagFiltersCommand}"
                                         Content="Clear All"
-                                        Style="{StaticResource MaterialDesignOutlinedButton}" />
+                                        Style="{StaticResource SkuaOutlinedButton}" />
                                 </Grid>
                             </Border>
                         </Popup>
@@ -508,7 +508,7 @@
                                             Background="{DynamicResource MaterialDesignCardBackground}"
                                             BorderBrush="{DynamicResource MaterialDesignDivider}"
                                             BorderThickness="2"
-                                            CornerRadius="4"
+                                            CornerRadius="{StaticResource SkuaCornerRadius}"
                                             Cursor="Hand"
                                             ContextMenu="{StaticResource AccountContextMenu}">
                                             <Border.InputBindings>
@@ -597,7 +597,7 @@
                                                         <DataTemplate>
                                                             <Border
                                                                 Background="{DynamicResource PrimaryHueMidBrush}"
-                                                                CornerRadius="2"
+                                                                CornerRadius="{StaticResource SkuaCornerRadius}"
                                                                 Padding="4,1"
                                                                 Margin="0,0,3,2"
                                                                 Opacity="0.85">
@@ -636,7 +636,7 @@
                             DockPanel.Dock="Right"
                             Click="AddGroup_Click"
                             ToolTip="Create New Group"
-                            Style="{StaticResource MaterialDesignFlatButton}">
+                            Style="{StaticResource SkuaFlatButton}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="Plus" Width="14" Height="14" VerticalAlignment="Center" />
                                 <TextBlock Text="New Group" FontSize="11" Margin="4,0,0,0" VerticalAlignment="Center" />
@@ -741,12 +741,12 @@
                         Margin="6,0,6,0"
                         Command="{Binding StartAccountsCommand}"
                         Content="Start Selected"
-                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        Style="{StaticResource SkuaRaisedButton}"
                         ToolTip="Launch and login all the accounts with the checkbox marked" />
                     <Button
                         Command="{Binding StartAllAccountsCommand}"
                         Content="Start All"
-                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        Style="{StaticResource SkuaRaisedButton}"
                         ToolTip="Launch all saved accounts" />
                 </StackPanel>
             </Grid>
@@ -771,7 +771,7 @@
                         Command="{Binding OpenGetScriptsCommand}"
                         Content="{materialDesign:PackIcon Kind=Magnify}"
                         DockPanel.Dock="Right"
-                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        Style="{StaticResource SkuaOutlinedButton}"
                         ToolTip="Browse and download scripts" />
                     <Button
                         Height="40"
@@ -780,13 +780,13 @@
                         Command="{Binding ChangeScriptPathCommand}"
                         Content="{materialDesign:PackIcon Kind=Folder}"
                         DockPanel.Dock="Right"
-                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        Style="{StaticResource SkuaOutlinedButton}"
                         ToolTip="Select script file from folder" />
                     <Border
                         Height="40"
                         BorderBrush="{DynamicResource MaterialDesignDivider}"
                         BorderThickness="1,1,0,1"
-                        CornerRadius="4 0 0 4"
+                        CornerRadius="{StaticResource SkuaCornerRadiusLeft}"
                         Background="{DynamicResource MaterialDesignToolBarBackground}"
                         ToolTip="Path to a script which will be loaded and started after launching an account">
                         <TextBlock

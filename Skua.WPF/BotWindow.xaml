@@ -43,12 +43,13 @@
                     x:Name="ViewsListBox"
                     Margin="0,16,0,16"
                     AutomationProperties.Name="ViewsListBox"
+                    ItemContainerStyle="{StaticResource SkuaNavigationListBoxItem}"
                     ItemsSource="{Binding Source={StaticResource BotViewsSource}}"
                     SelectedIndex="{Binding SelectedIndex, UpdateSourceTrigger=PropertyChanged}"
                     SelectedItem="{Binding SelectedItem, UpdateSourceTrigger=PropertyChanged}"
                     Style="{StaticResource MaterialDesignNavigationListBox}">
                     <ListBox.Resources>
-                        <Style BasedOn="{StaticResource MaterialDesignScrollBarMinimal}" TargetType="ScrollBar" />
+                        <Style BasedOn="{StaticResource SkuaScrollBarMinimal}" TargetType="ScrollBar" />
                     </ListBox.Resources>
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="vms:BotControlViewModel">

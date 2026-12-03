@@ -103,7 +103,7 @@
                     Click="MenuItem_Click"
                     Content="Unselect All"
                     IsEnabled="{Binding IsBusy, Converter={StaticResource InvertBooleanConverter}}"
-                    Style="{StaticResource MaterialDesignPaperButton}" />
+                    Style="{StaticResource SkuaPaperButton}" />
                 <ItemsControl IsEnabled="{Binding IsBusy, Converter={StaticResource InvertBooleanConverter}}" ItemsSource="{Binding GrabberCommands}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -112,7 +112,7 @@
                                 Command="{Binding GrabberTaskCommand}"
                                 CommandParameter="{Binding ElementName=GrabberListBox, Path=SelectedItems}"
                                 Content="{Binding Content}"
-                                Style="{StaticResource MaterialDesignPaperButton}" />
+                                Style="{StaticResource SkuaPaperButton}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                     <ItemsControl.ItemsPanel>

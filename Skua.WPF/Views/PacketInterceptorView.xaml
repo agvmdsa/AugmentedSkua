@@ -51,7 +51,7 @@
                 Command="{Binding ConnectInterceptorCommand}"
                 DockPanel.Dock="Right">
                 <Button.Style>
-                    <Style BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
+                    <Style BasedOn="{StaticResource SkuaRaisedButton}" TargetType="Button">
                         <Setter Property="Content" Value="Connect" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Running, UpdateSourceTrigger=PropertyChanged}" Value="True">
@@ -120,7 +120,7 @@
                     Height="30"
                     BorderBrush="{DynamicResource PrimaryHueMidBrush}"
                     BorderThickness="2,2,1,2"
-                    CornerRadius="4 0 0 4">
+                    CornerRadius="{StaticResource SkuaCornerRadiusLeft}">
                     <Border.Background>
                         <SolidColorBrush Opacity="0.2" Color="Yellow" />
                     </Border.Background>
@@ -152,7 +152,7 @@
                     Height="30"
                     BorderBrush="{DynamicResource PrimaryHueMidBrush}"
                     BorderThickness="1,2,2,2"
-                    CornerRadius="0 4 4 0">
+                    CornerRadius="{StaticResource SkuaCornerRadiusRight}">
                     <Border.Background>
                         <SolidColorBrush Opacity="0.2" Color="Red" />
                     </Border.Background>
@@ -169,7 +169,7 @@
                 Grid.Column="2"
                 Command="{Binding ClearPacketsCommand}"
                 Content="Clear"
-                Style="{StaticResource MaterialDesignPaperButton}" />
+                Style="{StaticResource SkuaPaperButton}" />
         </Grid>
         <ListBox
             Grid.Row="3"

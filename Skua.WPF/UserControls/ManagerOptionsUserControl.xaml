@@ -46,7 +46,7 @@
                 materialdesign:ButtonAssist.CornerRadius="0 16 16 0"
                 Command="{Binding ChangeDownloadPathCommand}"
                 Content="Change"
-                Style="{StaticResource MaterialDesignOutlinedButton}" />
+                Style="{StaticResource SkuaOutlinedButton}" />
         </Grid>
         <Button
             Height="32"

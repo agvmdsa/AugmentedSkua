@@ -101,7 +101,7 @@
                     Margin="0,3,3,0"
                     HorizontalAlignment="Stretch">
                     <Button
-                        materialDesign:ButtonAssist.CornerRadius="0 2 2 0"
+                        materialDesign:ButtonAssist.CornerRadius="{StaticResource SkuaCornerRadiusRight}"
                         materialDesign:ShadowAssist.ShadowEdges="Bottom"
                         Command="{Binding UpdateQuestsCommand}"
                         CommandParameter="{StaticResource TrueValue}"
@@ -111,7 +111,7 @@
                         ToolTip="Overrides all quests in the Quest.txt file." />
                     <Button
                         Margin="0,0,1,0"
-                        materialDesign:ButtonAssist.CornerRadius="2 0 0 2"
+                        materialDesign:ButtonAssist.CornerRadius="{StaticResource SkuaCornerRadiusLeft}"
                         materialDesign:ShadowAssist.ShadowEdges="Bottom"
                         Command="{Binding UpdateQuestsCommand}"
                         CommandParameter="{StaticResource FalseValue}"

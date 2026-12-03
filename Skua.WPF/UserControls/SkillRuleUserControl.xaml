@@ -80,7 +80,7 @@
                         Content="Reset"
                         DockPanel.Dock="Right"
                         FontSize="11"
-                        Style="{StaticResource MaterialDesignPaperButton}"
+                        Style="{StaticResource SkuaPaperButton}"
                         ToolTip="Clears the use rules." />
                     <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
                         <CheckBox
@@ -106,7 +106,7 @@
                     Margin="0,3"
                     IsChecked="{Binding HealthGreaterThanBool, UpdateSourceTrigger=PropertyChanged}">
                     <ToggleButton.Style>
-                        <Style BasedOn="{StaticResource MaterialDesignFlatButton}" TargetType="ToggleButton">
+                        <Style BasedOn="{StaticResource SkuaFlatButton}" TargetType="ToggleButton">
                             <Setter Property="Content" Value="{materialDesign:PackIcon Kind=GreaterThanOrEqual}" />
                             <Style.Triggers>
                                 <Trigger Property="IsChecked" Value="False">
@@ -135,7 +135,7 @@
                         Margin="0,0,3,0"
                         IsChecked="{Binding HealthIsPercentage, UpdateSourceTrigger=PropertyChanged}">
                         <ToggleButton.Style>
-                            <Style BasedOn="{StaticResource MaterialDesignFlatButton}" TargetType="ToggleButton">
+                            <Style BasedOn="{StaticResource SkuaFlatButton}" TargetType="ToggleButton">
                                 <Setter Property="Content" Value="%" />
                                 <Style.Triggers>
                                     <Trigger Property="IsChecked" Value="False">
@@ -153,7 +153,7 @@
                     Margin="0,3"
                     IsChecked="{Binding ManaGreaterThanBool, UpdateSourceTrigger=PropertyChanged}">
                     <ToggleButton.Style>
-                        <Style BasedOn="{StaticResource MaterialDesignFlatButton}" TargetType="ToggleButton">
+                        <Style BasedOn="{StaticResource SkuaFlatButton}" TargetType="ToggleButton">
                             <Setter Property="Content" Value="{materialDesign:PackIcon Kind=GreaterThanOrEqual}" />
                             <Style.Triggers>
                                 <Trigger Property="IsChecked" Value="False">
@@ -182,7 +182,7 @@
                         Margin="0,0,3,0"
                         IsChecked="{Binding ManaIsPercentage, UpdateSourceTrigger=PropertyChanged}">
                         <ToggleButton.Style>
-                            <Style BasedOn="{StaticResource MaterialDesignFlatButton}" TargetType="ToggleButton">
+                            <Style BasedOn="{StaticResource SkuaFlatButton}" TargetType="ToggleButton">
                                 <Setter Property="Content" Value="%" />
                                 <Style.Triggers>
                                     <Trigger Property="IsChecked" Value="False">
@@ -200,7 +200,7 @@
                     Margin="0,3"
                     IsChecked="{Binding PartyMemberHealthGreaterThanBool, UpdateSourceTrigger=PropertyChanged}">
                     <ToggleButton.Style>
-                        <Style BasedOn="{StaticResource MaterialDesignFlatButton}" TargetType="ToggleButton">
+                        <Style BasedOn="{StaticResource SkuaFlatButton}" TargetType="ToggleButton">
                             <Setter Property="Content" Value="{materialDesign:PackIcon Kind=GreaterThanOrEqual}" />
                             <Style.Triggers>
                                 <Trigger Property="IsChecked" Value="False">
@@ -229,7 +229,7 @@
                         Margin="0,0,3,0"
                         IsChecked="{Binding PartyMemberHealthIsPercentage, UpdateSourceTrigger=PropertyChanged}">
                         <ToggleButton.Style>
-                            <Style BasedOn="{StaticResource MaterialDesignFlatButton}" TargetType="ToggleButton">
+                            <Style BasedOn="{StaticResource SkuaFlatButton}" TargetType="ToggleButton">
                                 <Setter Property="Content" Value="%" />
                                 <Style.Triggers>
                                     <Trigger Property="IsChecked" Value="False">
@@ -247,7 +247,7 @@
                     Visibility="{Binding MultiAuraBool, Converter={StaticResource InverseBoolToVisConverter}}"
                     IsChecked="{Binding AuraGreaterThanBool, UpdateSourceTrigger=PropertyChanged}">
                     <ToggleButton.Style>
-                        <Style BasedOn="{StaticResource MaterialDesignFlatButton}" TargetType="ToggleButton">
+                        <Style BasedOn="{StaticResource SkuaFlatButton}" TargetType="ToggleButton">
                             <Setter Property="Content" Value="{materialDesign:PackIcon Kind=GreaterThanOrEqual}" />
                             <Style.Triggers>
                                 <Trigger Property="IsChecked" Value="False">
@@ -316,7 +316,7 @@
                         Padding="15,0"
                         Command="{Binding AddAuraCheckCommand}"
                         Content="+ Add Aura"
-                        Style="{StaticResource MaterialDesignPaperButton}" />
+                        Style="{StaticResource SkuaPaperButton}" />
                 </Grid>
                 <ItemsControl
                     Grid.Row="7"
@@ -339,7 +339,7 @@
                                     Margin="0,16,0,3"
                                     IsChecked="{Binding IsGreater, UpdateSourceTrigger=PropertyChanged}">
                                     <ToggleButton.Style>
-                                        <Style BasedOn="{StaticResource MaterialDesignFlatButton}" TargetType="ToggleButton">
+                                        <Style BasedOn="{StaticResource SkuaFlatButton}" TargetType="ToggleButton">
                                             <Setter Property="Content" Value="{materialDesign:PackIcon Kind=GreaterThanOrEqual}" />
                                             <Style.Triggers>
                                                 <Trigger Property="IsChecked" Value="False">
@@ -377,7 +377,7 @@
                                     Command="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=UserControl}, Path=DataContext.RemoveAuraCheckCommand}"
                                     CommandParameter="{Binding}">
                                     <Button.Style>
-                                        <Style BasedOn="{StaticResource MaterialDesignFlatButton}" TargetType="Button">
+                                        <Style BasedOn="{StaticResource SkuaFlatButton}" TargetType="Button">
                                             <Setter Property="Content" Value="{materialDesign:PackIcon Kind=Remove}" />
                                         </Style>
                                     </Button.Style>

@@ -35,7 +35,7 @@
                 VerticalAlignment="Center"
                 Click="Button_Click"
                 Content="{materialDesign:PackIcon Kind=Close}"
-                Style="{StaticResource MaterialDesignFlatButton}" />
+                Style="{StaticResource SkuaFlatButton}" />
             <TextBlock
                 Grid.Row="1"
                 Grid.Column="0"

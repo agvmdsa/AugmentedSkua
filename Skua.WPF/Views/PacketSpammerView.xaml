@@ -90,7 +90,7 @@
                     Command="{Binding ToggleSpammerCommand}"
                     IsChecked="{Binding SpammerCommand.IsRunning, Mode=OneWay}">
                     <CheckBox.Style>
-                        <Style BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="CheckBox">
+                        <Style BasedOn="{StaticResource SkuaRaisedButton}" TargetType="CheckBox">
                             <Setter Property="Content" Value="Start" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsChecked}" Value="True">

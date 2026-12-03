@@ -332,7 +332,7 @@
                     Command="{x:Static wpf:PropertyGrid.BrowseCommand}"
                     CommandParameter="BigTextEditorWindow"
                     Content="..."
-                    Style="{StaticResource MaterialDesignOutlinedButton}" />
+                    Style="{StaticResource SkuaOutlinedButton}" />
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="ObjectEditor">
@@ -344,7 +344,7 @@
                     Command="{x:Static wpf:PropertyGrid.BrowseCommand}"
                     CommandParameter="ObjectEditorWindow"
                     Content="..."
-                    Style="{StaticResource MaterialDesignOutlinedButton}" />
+                    Style="{StaticResource SkuaOutlinedButton}" />
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="SavableObjectEditor">
@@ -356,7 +356,7 @@
                     Command="{x:Static wpf:PropertyGrid.BrowseCommand}"
                     CommandParameter="SavableObjectEditorWindow"
                     Content="..."
-                    Style="{StaticResource MaterialDesignOutlinedButton}" />
+                    Style="{StaticResource SkuaOutlinedButton}" />
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="ReadOnlyObjectEditor">
@@ -368,7 +368,7 @@
                     Command="{x:Static wpf:PropertyGrid.BrowseCommand}"
                     CommandParameter="ReadOnlyObjectEditorWindow"
                     Content="..."
-                    Style="{StaticResource MaterialDesignOutlinedButton}" />
+                    Style="{StaticResource SkuaOutlinedButton}" />
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="ProgressEditor">
@@ -438,7 +438,7 @@
                                             Command="{x:Static wpf:PropertyGrid.BrowseCommand}"
                                             CommandParameter="ByteArrayEditorWindow"
                                             Content="..."
-                                            Style="{StaticResource MaterialDesignOutlinedButton}" />
+                                            Style="{StaticResource SkuaOutlinedButton}" />
                                     </StackPanel>
                                 </DataTemplate>
                             </wpf:PropertyGridDataTemplate>
@@ -452,7 +452,7 @@
                                             VerticalContentAlignment="Center"
                                             Command="{x:Static wpf:PropertyGrid.BrowseCommand}"
                                             Content="..."
-                                            Style="{StaticResource MaterialDesignOutlinedButton}" />
+                                            Style="{StaticResource SkuaOutlinedButton}" />
                                     </Grid>
                                 </DataTemplate>
                             </wpf:PropertyGridDataTemplate>

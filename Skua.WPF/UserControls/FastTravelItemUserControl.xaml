@@ -13,21 +13,21 @@
     <DockPanel Width="300" Margin="3">
         <Button
             Margin="0,0,0,1"
-            materialDesign:ButtonAssist.CornerRadius="0 2 2 0"
+            materialDesign:ButtonAssist.CornerRadius="{StaticResource SkuaCornerRadiusRight}"
             Command="{Binding RemoveCommand}"
             Content="{materialDesign:PackIcon Kind=Close}"
             DockPanel.Dock="Right"
-            Style="{StaticResource MaterialDesignOutlinedButton}" />
+            Style="{StaticResource SkuaOutlinedButton}" />
         <Button
             Margin="0,0,0,1"
             materialDesign:ButtonAssist.CornerRadius="0"
             Command="{Binding EditCommand}"
             Content="{materialDesign:PackIcon Kind=Edit}"
             DockPanel.Dock="Right"
-            Style="{StaticResource MaterialDesignOutlinedButton}" />
+            Style="{StaticResource SkuaOutlinedButton}" />
         <Button
             MinWidth="70"
-            materialDesign:ButtonAssist.CornerRadius="2 0 0 2"
+            materialDesign:ButtonAssist.CornerRadius="{StaticResource SkuaCornerRadiusLeft}"
             materialDesign:ShadowAssist.ShadowDepth="Depth0"
             Command="{Binding TravelCommand}"
             CommandParameter="{Binding}"

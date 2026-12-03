@@ -85,7 +85,7 @@
                 Command="{Binding ToggleScriptCommand}"
                 IsEnabled="{Binding ToggleScriptEnabled, UpdateSourceTrigger=PropertyChanged}">
                 <Button.Style>
-                    <Style BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
+                    <Style BasedOn="{StaticResource SkuaRaisedButton}" TargetType="Button">
                         <Setter Property="Content" Value="Start Script" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding ScriptManager.ScriptRunning, UpdateSourceTrigger=PropertyChanged}" Value="True">

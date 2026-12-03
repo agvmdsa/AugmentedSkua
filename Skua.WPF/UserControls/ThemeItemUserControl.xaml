@@ -25,7 +25,7 @@
                 <ColumnDefinition Width="auto" />
             </Grid.ColumnDefinitions>
             <Button
-                materialDesign:ButtonAssist.CornerRadius="2 0 0 2"
+                materialDesign:ButtonAssist.CornerRadius="{StaticResource SkuaCornerRadiusLeft}"
                 materialDesign:ShadowAssist.ShadowEdges="Bottom"
                 Background="{Binding PreviewBackgroundColor, Converter={StaticResource ColorToBrushConverter}}"
                 BorderBrush="{Binding PrimaryColor, Converter={StaticResource ColorToBrushConverter}}"
@@ -36,7 +36,7 @@
             <Button
                 Grid.Column="1"
                 Margin="1,0,0,0"
-                materialDesign:ButtonAssist.CornerRadius="0 2 2 0"
+                materialDesign:ButtonAssist.CornerRadius="{StaticResource SkuaCornerRadiusRight}"
                 materialDesign:ShadowAssist.ShadowEdges="Bottom"
                 Background="{Binding PreviewBackgroundColor, Converter={StaticResource ColorToBrushConverter}}"
                 BorderBrush="{Binding PrimaryColor, Converter={StaticResource ColorToBrushConverter}}"

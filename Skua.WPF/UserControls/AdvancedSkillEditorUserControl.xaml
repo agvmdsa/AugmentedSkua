@@ -184,7 +184,7 @@
                     Margin="0,3,0,0"
                     LastChildFill="False">
                     <DockPanel.Resources>
-                        <Style BasedOn="{StaticResource MaterialDesignFlatButton}" TargetType="Button" />
+                        <Style BasedOn="{StaticResource SkuaFlatButton}" TargetType="Button" />
                     </DockPanel.Resources>
                     <Button Command="{Binding SelectSkillUpCommand}" Content="{materialDesign:PackIcon Kind=ArrowUp}" />
                     <Button Command="{Binding MoveSkillUpCommand}" Content="{materialDesign:PackIcon Kind=ArrowUpBold}" />
@@ -232,7 +232,7 @@
                             and not the auto attack, so 1 is your in-game skill 2.</TextBlock>
                     </StackPanel.ToolTip>
                     <StackPanel.Resources>
-                        <Style BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
+                        <Style BasedOn="{StaticResource SkuaRaisedButton}" TargetType="Button">
                             <Setter Property="Margin" Value="3" />
                         </Style>
                     </StackPanel.Resources>

@@ -41,7 +41,7 @@
             Grid.ColumnSpan="2"
             Margin="0,0,0,3">
             <Button
-                materialDesign:ButtonAssist.CornerRadius="0 2 2 0"
+                materialDesign:ButtonAssist.CornerRadius="{StaticResource SkuaCornerRadiusRight}"
                 Command="{Binding SetBoostIDsCommand}"
                 CommandParameter="{StaticResource TrueValue}"
                 Content="Bank"
@@ -49,7 +49,7 @@
                 ToolTip="Search the inventory and bank for all available boosts, unbanks if found." />
             <Button
                 Margin="0,0,2,0"
-                materialDesign:ButtonAssist.CornerRadius="2 0 0 2"
+                materialDesign:ButtonAssist.CornerRadius="{StaticResource SkuaCornerRadiusLeft}"
                 Command="{Binding SetBoostIDsCommand}"
                 CommandParameter="{StaticResource FalseValue}"
                 Content="Search Boosts in Inventory"
