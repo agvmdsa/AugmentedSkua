@@ -22,6 +22,17 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="ReturnedBarStyle" TargetType="Rectangle">
+            <Setter Property="Width" Value="4" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Fill" Value="{DynamicResource SecondaryHueMidBrush}" />
+            <Setter Property="Visibility" Value="Hidden" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="StatusTextStyle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}" />
@@ -67,6 +78,12 @@
                                 Foreground="{DynamicResource MaterialDesignBodyLight}"
                                 Text="{Binding StatusText}"
                                 TextWrapping="Wrap" />
+                            <TextBlock
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource SecondaryHueMidBrush}"
+                                Style="{StaticResource MessageTextStyle}"
+                                Text="{Binding ReturnedText}" />
                         </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -82,6 +99,12 @@
                     Content="Refresh"
                     DockPanel.Dock="Right"
                     ToolTip="Reads the files again now. The Skua client writes them by itself every few minutes." />
+                <Button
+                    Margin="6,0,0,0"
+                    Command="{Binding ClearHighlightsCommand}"
+                    Content="Clear highlights"
+                    DockPanel.Dock="Right"
+                    ToolTip="Removes the marks of quests that came back. They also end by themselves after you have looked at the character for a while." />
                 <CheckBox
                     VerticalAlignment="Center"
                     Content="Show only available"
@@ -117,6 +140,61 @@
                 Style="{StaticResource MessageTextStyle}"
                 Text="{Binding SelectedNote}" />
 
+            <Expander
+                Margin="0,6,0,0"
+                DockPanel.Dock="Bottom"
+                Header="Options">
+                <StackPanel Margin="6">
+                    <TextBlock
+                        Margin="0,0,0,2"
+                        FontWeight="SemiBold"
+                        Text="Server time zone (where the quests reset at 00:00)" />
+                    <ComboBox
+                        Margin="0,0,0,4"
+                        DisplayMemberPath="Label"
+                        ItemsSource="{Binding ZoneChoices}"
+                        SelectedItem="{Binding SelectedZoneChoice}" />
+                    <DockPanel Margin="0,0,0,4" Visibility="{Binding ZoneEditIsOther, Converter={StaticResource BoolToVis}}">
+                        <Button
+                            Margin="6,0,0,0"
+                            Command="{Binding ApplyZoneCommand}"
+                            Content="Apply"
+                            DockPanel.Dock="Right" />
+                        <TextBox Text="{Binding ZoneText, UpdateSourceTrigger=PropertyChanged}" ToolTip="An IANA id such as America/New_York, or a Windows id such as Eastern Standard Time.">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding ApplyZoneCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </DockPanel>
+                    <TextBlock Foreground="{DynamicResource MaterialDesignBodyLight}" Style="{StaticResource MessageTextStyle}" Text="{Binding ZoneEditMessage}" />
+                    <TextBlock
+                        Margin="0,6,0,2"
+                        FontWeight="SemiBold"
+                        Text="When a quest comes back" />
+                    <ItemsControl ItemsSource="{Binding GroupOptions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,2" Orientation="Horizontal">
+                                    <TextBlock
+                                        Width="80"
+                                        VerticalAlignment="Center"
+                                        Text="{Binding Name}" />
+                                    <CheckBox
+                                        Margin="0,0,16,0"
+                                        Content="Highlight when available again"
+                                        IsChecked="{Binding Notify}" />
+                                    <CheckBox Content="Beep" IsChecked="{Binding Beep}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock
+                        Foreground="{DynamicResource MaterialDesignValidationErrorBrush}"
+                        Style="{StaticResource MessageTextStyle}"
+                        Text="{Binding OptionsMessage}" />
+                </StackPanel>
+            </Expander>
+
             <ScrollViewer
                 HorizontalScrollBarVisibility="Disabled"
                 Visibility="{Binding HasCharacter, Converter={StaticResource BoolToVis}}"
@@ -139,6 +217,8 @@
                                                     Padding="6,3"
                                                     BorderBrush="{DynamicResource MaterialDesignDivider}"
                                                     BorderThickness="0,0,0,1">
+                                                    <DockPanel>
+                                                    <Rectangle DockPanel.Dock="Left" Style="{StaticResource ReturnedBarStyle}" ToolTip="This quest came back since you last looked" />
                                                     <Grid>
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="2*" MinWidth="120" />
@@ -174,6 +254,7 @@
                                                             HorizontalAlignment="Right"
                                                             Text="{Binding CountdownText}" />
                                                     </Grid>
+                                                    </DockPanel>
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>

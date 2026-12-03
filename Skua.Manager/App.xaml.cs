@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Skua.Core.AppStartup;
 using Skua.Core.Interfaces;
+using Skua.Core.Interfaces.Services;
 using Skua.Core.Messaging;
 using Skua.Core.Utils;
 using Skua.Core.ViewModels;
@@ -23,6 +24,7 @@ public partial class App : Application
 {
     private const string _uniqueEventName = "Skua.Manager";
     private EventWaitHandle? _eventWaitHandle = null;
+    private bool _secondInstance;
 
     public App()
     {
@@ -39,6 +41,8 @@ public partial class App : Application
 
         Services.GetRequiredService<IClientFilesService>().CreateDirectories();
         Services.GetRequiredService<IClientFilesService>().CreateFiles();
+
+        StartAvailabilityNotifier();
 
         _ = Services.GetRequiredService<IThemeService>();
         ISettingsService settings = Services.GetRequiredService<ISettingsService>();
@@ -88,6 +92,7 @@ public partial class App : Application
         {
             _eventWaitHandle = EventWaitHandle.OpenExisting(_uniqueEventName);
             _eventWaitHandle.Set();
+            _secondInstance = true;
             Shutdown();
         }
         catch (WaitHandleCannotBeOpenedException)
@@ -121,8 +126,34 @@ public partial class App : Application
         .Start();
     }
 
+    // Watches the availability files for the whole life of the Manager (not only while its tab is shown).
+    // Optional: whatever goes wrong here must never stop the Manager from opening.
+    private void StartAvailabilityNotifier()
+    {
+        if (_secondInstance)
+            return;
+
+        try
+        {
+            Services.GetRequiredService<IAvailabilityNotifier>().Start();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError($"The availability notifier could not start: {ex}");
+        }
+    }
+
     private void Dispatcher_ShutdownStarted(object? sender, EventArgs e)
     {
+        try
+        {
+            Services.GetRequiredService<IAvailabilityNotifier>().Dispose();
+        }
+        catch (Exception)
+        {
+            // Closing anyway.
+        }
+
         StrongReferenceMessenger.Default.Reset();
     }
 

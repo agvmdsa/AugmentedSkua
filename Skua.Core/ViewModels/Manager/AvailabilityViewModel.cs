@@ -10,16 +10,23 @@ using System.Diagnostics;
 namespace Skua.Core.ViewModels.Manager;
 
 /// <summary>
-/// The Availability tab: shows what the clients wrote under %AppData%\Skua\availability. It only reads. The rules and the
+/// The Availability tab: shows what the clients wrote under %AppData%\Skua\availability. The rules and the
 /// wording are in <see cref="AvailabilityPanelBuilder"/>; this class reads the files off the UI thread and moves the result to the screen.
+/// What it watches and ticks only runs while the tab is selected; noticing that a quest came back is the job of
+/// <see cref="IAvailabilityNotifier"/>, which runs for the whole life of the Manager. The tab only marks rows from its events,
+/// and it is the only writer of the options file (through <see cref="IAvailabilityStore.SaveOptions"/>).
 /// </summary>
 public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposable
 {
     private const int DebounceMilliseconds = 500;
     private const int ReloadSeconds = 30;
+    private const int SaveDebounceMilliseconds = 400;
 
     private readonly IAvailabilityStore _store;
     private readonly IDispatcherService _dispatcher;
+    private readonly IAvailabilityNotifier _notifier;
+    private readonly AvailabilityHighlights _highlights = new();
+    private readonly object _saveLock = new();
     private readonly object _lifecycle = new();
     private readonly object _reloadLock = new();
     private readonly Dictionary<int, AvailabilityRowViewModel> _rows = new();
@@ -30,6 +37,12 @@ public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposabl
     private System.Threading.Timer? _debounceTimer;
     private System.Threading.Timer? _periodicTimer;
     private System.Timers.Timer? _secondTimer;
+    private System.Threading.Timer? _saveTimer;
+    private OptionsDraft? _draft;
+    private string? _zoneToSave;
+    private string _zoneSavedMessage = string.Empty;
+    private bool _loadingOptions;
+    private bool _optionsLoaded;
     private string? _selectedKey;
     private string _structureKey = string.Empty;
     private string _agendaKey = string.Empty;
@@ -40,17 +53,21 @@ public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposabl
     private bool _syncingCharacters;
     private int _tickPending;
 
-    public AvailabilityViewModel(IAvailabilityStore store, IDispatcherService dispatcher)
+    public AvailabilityViewModel(IAvailabilityStore store, IDispatcherService dispatcher, IAvailabilityNotifier notifier)
         : base("Availability")
     {
         // Cheap setup only: nothing is read here, so a problem with the files can never stop the Manager from opening.
         _store = store;
         _dispatcher = dispatcher;
+        _notifier = notifier;
+        _notifier.Returned += OnReturned;
     }
 
     public RangedObservableCollection<AvailabilityCharacterViewModel> Characters { get; } = new();
     public RangedObservableCollection<AvailabilityGroupViewModel> Groups { get; } = new();
     public RangedObservableCollection<AvailabilityAgendaDayViewModel> Agenda { get; } = new();
+    public RangedObservableCollection<AvailabilityGroupOptionViewModel> GroupOptions { get; } = new();
+    public IReadOnlyList<AvailabilityZoneChoice> ZoneChoices { get; } = AvailabilityZoneRules.Choices;
 
     [ObservableProperty]
     private AvailabilityCharacterViewModel? _selectedCharacter;
@@ -81,6 +98,41 @@ public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposabl
     // In memory only; nothing is written.
     [ObservableProperty]
     private bool _showOnlyAvailable;
+
+    [ObservableProperty]
+    private AvailabilityZoneChoice? _selectedZoneChoice;
+
+    // The id typed under "Other" (also holds the id of the chosen zone).
+    [ObservableProperty]
+    private string _zoneText = string.Empty;
+
+    [ObservableProperty]
+    private bool _zoneEditIsOther;
+
+    // The result of checking or saving the zone, shown under the zone choice.
+    [ObservableProperty]
+    private string _zoneEditMessage = string.Empty;
+
+    // A failed save of the options.
+    [ObservableProperty]
+    private string _optionsMessage = string.Empty;
+
+    partial void OnSelectedZoneChoiceChanged(AvailabilityZoneChoice? value)
+    {
+        if (_loadingOptions || value is null)
+            return;
+
+        if (value.Id is null)
+        {
+            ZoneEditIsOther = true;
+            ZoneEditMessage = string.Empty;
+            return;
+        }
+
+        ZoneEditIsOther = false;
+        ZoneText = value.Id;
+        ApplyZone();
+    }
 
     partial void OnSelectedCharacterChanged(AvailabilityCharacterViewModel? value)
     {
@@ -130,12 +182,221 @@ public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposabl
         Task.Run(ReloadSafe);
     }
 
+    // Checks the typed zone; only a zone this PC knows is saved, anything else is rejected with a message and nothing changes.
+    [RelayCommand]
+    private void ApplyZone()
+    {
+        AvailabilityZoneCheck check = AvailabilityZoneRules.Check(ZoneText);
+        if (!check.Valid)
+        {
+            ZoneEditMessage = check.Message;
+            return;
+        }
+
+        ZoneEditMessage = "Saving...";
+        lock (_saveLock)
+        {
+            _zoneToSave = check.Id;
+            _zoneSavedMessage = $"Saved. {check.Message} The tab uses it now; a running Skua client uses it from its next read (within 5 minutes).";
+        }
+        ScheduleSave();
+    }
+
+    [RelayCommand]
+    private void ClearHighlights()
+    {
+        _highlights.Clear();
+        UpdateNow();
+    }
+
     public void Dispose()
     {
         if (_disposed)
             return;
         _disposed = true;
+        _notifier.Returned -= OnReturned;
         Stop();
+        lock (_saveLock)
+        {
+            _saveTimer?.Dispose();
+            _saveTimer = null;
+        }
+    }
+
+    // Thread pool (the notifier's thread): moves to the UI thread. Quick and never throws.
+    private void OnReturned(AvailabilityReturnNotice notice)
+    {
+        try
+        {
+            _dispatcher.Invoke(() => ApplyReturned(notice));
+        }
+        catch (Exception)
+        {
+            // The application is closing.
+        }
+    }
+
+    private void ApplyReturned(AvailabilityReturnNotice notice)
+    {
+        try
+        {
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            foreach (AvailabilityReturnedQuest quest in notice.Quests.Where(q => q.Highlight))
+                _highlights.Add(notice.CharacterKey, quest.QuestId, now);
+
+            // When the tab is not shown, the marks are drawn when it is shown again.
+            if (_running && _snapshot is not null)
+                Update(now);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Showing the availability data failed: {ex.Message}";
+        }
+    }
+
+    // UI thread: remembers what the options look like now and saves it after a short pause (several clicks are one write).
+    private void ScheduleSave()
+    {
+        try
+        {
+            Dictionary<string, (bool Notify, bool Beep)> groups = GroupOptions.ToDictionary(g => g.Name, g => (g.Notify, g.Beep), StringComparer.OrdinalIgnoreCase);
+            lock (_saveLock)
+            {
+                if (_disposed)
+                    return;
+                _draft = new OptionsDraft(groups);
+                _saveTimer ??= new System.Threading.Timer(_ => SaveOptionsSafe(), null, Timeout.Infinite, Timeout.Infinite);
+                _saveTimer.Change(SaveDebounceMilliseconds, Timeout.Infinite);
+            }
+        }
+        catch (Exception ex)
+        {
+            OptionsMessage = $"The options could not be saved: {ex.Message}";
+        }
+    }
+
+    private void OnGroupOptionChanged()
+    {
+        if (!_loadingOptions)
+            ScheduleSave();
+    }
+
+    // Thread pool: reads the file again, changes only what the user changed and writes it atomically; a write that did not stick is undone on screen.
+    private void SaveOptionsSafe()
+    {
+        OptionsDraft? draft;
+        string? zone;
+        string zoneMessage;
+        lock (_saveLock)
+        {
+            draft = _draft;
+            _draft = null;
+            zone = _zoneToSave;
+            _zoneToSave = null;
+            zoneMessage = _zoneSavedMessage;
+        }
+        if (draft is null)
+            return;
+
+        try
+        {
+            AvailabilityOptions options = _store.LoadOptions();
+            if (zone is not null)
+                options.ServerZoneId = zone;
+            foreach (KeyValuePair<string, (bool Notify, bool Beep)> group in draft.Groups)
+                options.Groups[group.Key] = new AvailabilityGroupOptions { Notify = group.Value.Notify, Beep = group.Value.Beep };
+
+            _store.SaveOptions(options);
+
+            // SaveOptions reports a failure only through LastError: read the file again to know the write stuck.
+            AvailabilityOptions saved = _store.LoadOptions();
+            if (!SameOptions(options, saved))
+            {
+                Undo(saved, $"The options could not be saved ({_store.LastError ?? "the file was not changed"}). The previous options are kept.");
+                return;
+            }
+
+            _dispatcher.Invoke(() =>
+            {
+                OptionsMessage = string.Empty;
+                if (zone is not null)
+                    ZoneEditMessage = zoneMessage;
+            });
+            if (zone is not null)
+                ReloadSafe();
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                Undo(_store.LoadOptions(), $"The options could not be saved: {ex.Message}. The previous options are kept.");
+            }
+            catch (Exception)
+            {
+                // The application is closing.
+            }
+        }
+    }
+
+    private void Undo(AvailabilityOptions fromFile, string message)
+    {
+        _dispatcher.Invoke(() =>
+        {
+            PopulateOptions(fromFile);
+            OptionsMessage = message;
+            ZoneEditMessage = string.Empty;
+        });
+    }
+
+    private static bool SameOptions(AvailabilityOptions wanted, AvailabilityOptions saved)
+    {
+        if (!string.Equals(wanted.ServerZoneId, saved.ServerZoneId, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        foreach (string name in AvailabilityGroups.All)
+        {
+            AvailabilityGroupOptions a = wanted.ForGroup(name);
+            AvailabilityGroupOptions b = saved.ForGroup(name);
+            if (a.Notify != b.Notify || a.Beep != b.Beep)
+                return false;
+        }
+        return true;
+    }
+
+    // UI thread: puts the options of the file on screen without saving anything.
+    private void PopulateOptions(AvailabilityOptions options)
+    {
+        _loadingOptions = true;
+        try
+        {
+            if (GroupOptions.Count == 0)
+            {
+                GroupOptions.AddRange(AvailabilityGroups.All.Select(g =>
+                {
+                    AvailabilityGroupOptions group = options.ForGroup(g);
+                    return new AvailabilityGroupOptionViewModel(g, group.Notify, group.Beep, OnGroupOptionChanged);
+                }));
+            }
+            else
+            {
+                foreach (AvailabilityGroupOptionViewModel item in GroupOptions)
+                {
+                    AvailabilityGroupOptions group = options.ForGroup(item.Name);
+                    item.Load(group.Notify, group.Beep);
+                }
+            }
+
+            AvailabilityZoneChoice choice = ZoneChoices.FirstOrDefault(c => c.Id is not null && string.Equals(c.Id, options.ServerZoneId, StringComparison.OrdinalIgnoreCase))
+                ?? ZoneChoices.First(c => c.Id is null);
+            SelectedZoneChoice = choice;
+            ZoneText = options.ServerZoneId;
+            ZoneEditIsOther = choice.Id is null;
+            _optionsLoaded = true;
+        }
+        finally
+        {
+            _loadingOptions = false;
+        }
     }
 
     private void Start()
@@ -310,7 +571,7 @@ public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposabl
                 probes[pair.Key] = Probe(pair.Value.ClientProcessId);
         }
 
-        return new Snapshot(quests, states, probes, clock, zoneId);
+        return new Snapshot(quests, states, probes, clock, zoneId, options);
     }
 
     private static ResetClock? ResolveClock(string zoneId)
@@ -357,6 +618,8 @@ public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposabl
             _appliedSequence = snapshot.Sequence;
             _snapshot = snapshot;
             StatusMessage = string.Empty;
+            if (!_optionsLoaded)
+                PopulateOptions(snapshot.Options);
             ZoneMessage = AvailabilityPanelBuilder.ZoneMessage(snapshot.ZoneId, snapshot.Clock);
             EmptyMessage = AvailabilityPanelBuilder.EmptyMessage(snapshot.Quests.Count, snapshot.States.Count, ClientFileSources.SkuaAvailabilityQuestsFile);
             Update(DateTimeOffset.UtcNow);
@@ -424,6 +687,8 @@ public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposabl
 
         TimeZoneInfo localZone = TimeZoneInfo.Local;
         string selectedKey = ResolveSelectedKey(snapshot);
+        // A mark of the character on screen ends 30 seconds after it was shown (the tab being shown, not just selected in memory).
+        _highlights.Prune(now, _running ? selectedKey : null);
         Dictionary<string, AvailabilityCharacterData> panels = new(StringComparer.OrdinalIgnoreCase);
         foreach (KeyValuePair<string, CharacterAvailabilityState> pair in snapshot.States)
         {
@@ -470,6 +735,9 @@ public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposabl
                 foreach (AvailabilityCharacterViewModel character in Characters)
                     character.Apply(_panels[character.Key]);
             }
+
+            foreach (AvailabilityCharacterViewModel character in Characters)
+                character.SetReturned(_highlights.CountFor(character.Key));
 
             AvailabilityCharacterViewModel? selected = Characters.FirstOrDefault(c => string.Equals(c.Key, selectedKey, StringComparison.OrdinalIgnoreCase));
             if (!ReferenceEquals(SelectedCharacter, selected))
@@ -539,7 +807,10 @@ public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposabl
             foreach (AvailabilityRowData row in group.Rows)
             {
                 if (_rows.TryGetValue(row.QuestId, out AvailabilityRowViewModel? rowViewModel))
+                {
                     rowViewModel.Apply(row);
+                    rowViewModel.IsHighlighted = _highlights.Contains(_selectedKey, row.QuestId);
+                }
             }
         }
 
@@ -554,8 +825,9 @@ public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposabl
     // What one read of the files found. Immutable once built; the UI thread only reads it.
     private sealed class Snapshot
     {
-        public Snapshot(List<TrackedQuest> quests, Dictionary<string, CharacterAvailabilityState> states, Dictionary<string, ProcessProbe> probes, ResetClock? clock, string zoneId)
+        public Snapshot(List<TrackedQuest> quests, Dictionary<string, CharacterAvailabilityState> states, Dictionary<string, ProcessProbe> probes, ResetClock? clock, string zoneId, AvailabilityOptions options)
         {
+            Options = options;
             Quests = quests;
             States = states;
             Probes = probes;
@@ -569,5 +841,9 @@ public partial class AvailabilityViewModel : BotControlViewModelBase, IDisposabl
         public long Sequence { get; set; }
         public ResetClock? Clock { get; }
         public string ZoneId { get; }
+        public AvailabilityOptions Options { get; }
     }
+
+    // What the options looked like when the user last changed them (the zone travels apart, only when it was changed).
+    private sealed record OptionsDraft(Dictionary<string, (bool Notify, bool Beep)> Groups);
 }

@@ -29,6 +29,15 @@ public partial class AvailabilityCharacterViewModel : ObservableObject
 
     public string Display => $"{Name}  ({AvailableCount} available)";
 
+    // "2 back": quests that came back and are still highlighted; empty when none.
+    [ObservableProperty]
+    private string _returnedText = string.Empty;
+
+    public void SetReturned(int count)
+    {
+        ReturnedText = count > 0 ? $"{count} back since you looked" : string.Empty;
+    }
+
     public void Apply(AvailabilityCharacterData data)
     {
         Name = data.Name;

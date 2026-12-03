@@ -41,6 +41,10 @@ public partial class AvailabilityRowViewModel : ObservableObject
     [ObservableProperty]
     private bool _isStale;
 
+    // The quest came back since the user last looked (set by the tab from the notifier's events, not by Apply).
+    [ObservableProperty]
+    private bool _isHighlighted;
+
     public void Apply(AvailabilityRowData data)
     {
         Status = data.Status;
