@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Skua.App.WPF.Services;
 using Skua.Core.AppStartup;
 using Skua.Core.Interfaces;
+using Skua.Core.Interfaces.Services;
 using Skua.Core.Utils;
 using Skua.WPF;
 using Skua.WPF.Services;
@@ -66,6 +67,14 @@ public sealed partial class App : Application
     private async void App_Exit(object? sender, EventArgs e)
     {
         Services.GetRequiredService<ICaptureProxy>().Stop();
+        try
+        {
+            Services.GetRequiredService<IAvailabilityService>().Dispose();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError($"Availability tracker could not be stopped: {ex}");
+        }
 
         await ((IAsyncDisposable)Services.GetRequiredService<IScriptBoost>()).DisposeAsync();
         await ((IAsyncDisposable)Services.GetRequiredService<IScriptBotStats>()).DisposeAsync();
@@ -183,6 +192,15 @@ public sealed partial class App : Application
         }
 
         Services.GetRequiredService<IPluginManager>().Initialize();
+
+        try
+        {
+            Services.GetRequiredService<IAvailabilityService>().Start();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError($"Availability tracker could not be started: {ex}");
+        }
 
         Services.GetRequiredService<IHotKeyService>().Reload();
     }
