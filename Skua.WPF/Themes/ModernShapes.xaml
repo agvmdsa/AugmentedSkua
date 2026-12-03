@@ -1,0 +1,108 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        The corner radius of the whole app (medium, 10 px, same as the window), in every theme, colors untouched.
+        Change the number here and in the three variants below to change it everywhere.
+        The window itself (CustomWindow) keeps its own 10 and 9 radius in CustomWindowTheme.xaml.
+    -->
+    <CornerRadius x:Key="SkuaCornerRadius">10</CornerRadius>
+    <!--  the outer ends of a field plus button pair, the join side stays square  -->
+    <CornerRadius x:Key="SkuaCornerRadiusLeft">10,0,0,10</CornerRadius>
+    <CornerRadius x:Key="SkuaCornerRadiusRight">0,10,10,0</CornerRadius>
+    <!--  for the properties that take one number (Card, PopupBox)  -->
+    <sys:Double x:Key="SkuaUniformCornerRadius">10</sys:Double>
+
+    <!--  buttons: the keyed styles are the MaterialDesign ones with the radius, the implicit Button style is the default raised button with it  -->
+    <Style x:Key="SkuaRaisedButton" BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="ButtonBase">
+        <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="{StaticResource SkuaCornerRadius}" />
+    </Style>
+    <Style x:Key="SkuaFlatButton" BasedOn="{StaticResource MaterialDesignFlatButton}" TargetType="ButtonBase">
+        <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="{StaticResource SkuaCornerRadius}" />
+    </Style>
+    <Style x:Key="SkuaOutlinedButton" BasedOn="{StaticResource MaterialDesignOutlinedButton}" TargetType="ButtonBase">
+        <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="{StaticResource SkuaCornerRadius}" />
+    </Style>
+    <Style x:Key="SkuaPaperButton" BasedOn="{StaticResource MaterialDesignPaperButton}" TargetType="ButtonBase">
+        <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="{StaticResource SkuaCornerRadius}" />
+    </Style>
+    <Style BasedOn="{StaticResource SkuaRaisedButton}" TargetType="Button" />
+
+    <!--  cards and the popup of a PopupBox  -->
+    <Style TargetType="materialDesign:Card">
+        <Setter Property="UniformCornerRadius" Value="{StaticResource SkuaUniformCornerRadius}" />
+    </Style>
+    <Style TargetType="materialDesign:PopupBox">
+        <Setter Property="PopupUniformCornerRadius" Value="{StaticResource SkuaUniformCornerRadius}" />
+    </Style>
+
+    <!--  the container of a DataGrid  -->
+    <Style BasedOn="{StaticResource MaterialDesignDataGrid}" TargetType="DataGrid">
+        <Setter Property="materialDesign:DataGridAssist.CornerRadius" Value="{StaticResource SkuaCornerRadius}" />
+    </Style>
+
+    <!--  the thumb of the scroll bars and the items of the navigation list  -->
+    <Style BasedOn="{StaticResource MaterialDesignScrollBar}" TargetType="ScrollBar">
+        <Setter Property="materialDesign:ScrollBarAssist.ThumbCornerRadius" Value="{StaticResource SkuaCornerRadius}" />
+    </Style>
+    <Style x:Key="SkuaScrollBarMinimal" BasedOn="{StaticResource MaterialDesignScrollBarMinimal}" TargetType="ScrollBar">
+        <Setter Property="materialDesign:ScrollBarAssist.ThumbCornerRadius" Value="{StaticResource SkuaCornerRadius}" />
+    </Style>
+    <Style x:Key="SkuaNavigationListBoxItem" BasedOn="{StaticResource MaterialDesignNavigationListBoxItem}" TargetType="ListBoxItem">
+        <Setter Property="materialDesign:ListBoxItemAssist.CornerRadius" Value="{StaticResource SkuaCornerRadius}" />
+    </Style>
+
+    <!--  the tool tip and the context menu: the MaterialDesign templates with the radius, nothing else changed  -->
+    <Style BasedOn="{StaticResource MaterialDesignToolTip}" TargetType="ToolTip">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToolTip}">
+                    <Border
+                        Margin="{TemplateBinding Margin}"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{StaticResource SkuaCornerRadius}">
+                        <ContentPresenter
+                            x:Name="ContentPresenter"
+                            Margin="{TemplateBinding Padding}"
+                            Content="{TemplateBinding ContentControl.Content}"
+                            ContentStringFormat="{TemplateBinding ContentControl.ContentStringFormat}"
+                            ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style BasedOn="{StaticResource MaterialDesignContextMenu}" TargetType="ContextMenu">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type MenuBase}">
+                    <AdornerDecorator CacheMode="{Binding RelativeSource={RelativeSource Self}, Path=(materialDesign:ShadowAssist.CacheMode)}">
+                        <Grid>
+                            <Border
+                                Margin="3"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{StaticResource SkuaCornerRadius}"
+                                Effect="{DynamicResource MaterialDesignShadowDepth1}" />
+
+                            <Border Margin="3" Background="Transparent">
+                                <ScrollViewer x:Name="SubMenuScrollViewer" Style="{DynamicResource {ComponentResourceKey ResourceId=MenuScrollViewer, TypeInTargetAssembly={x:Type FrameworkElement}}}">
+                                    <Grid Margin="0,16" RenderOptions.ClearTypeHint="Enabled">
+                                        <ItemsPresenter
+                                            x:Name="ItemsPresenter"
+                                            Grid.IsSharedSizeScope="True"
+                                            KeyboardNavigation.DirectionalNavigation="Cycle"
+                                            KeyboardNavigation.TabNavigation="Cycle"
+                                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                    </Grid>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+                    </AdornerDecorator>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

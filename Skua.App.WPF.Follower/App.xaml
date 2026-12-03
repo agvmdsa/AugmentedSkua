@@ -18,6 +18,7 @@
                 <ResourceDictionary Source="pack://application:,,,/Skua.WPF;component/XAML/DataTemplates.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/Skua.WPF;component/XAML/Converters.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/Skua.WPF;component/XAML/Styles.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Skua.WPF;component/Themes/ModernShapes.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
