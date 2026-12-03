@@ -1,11 +1,60 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Input controls take their text colour from the theme instead of inheriting it from an ancestor:
+        the MaterialDesign styles bind Foreground to the nearest ancestor, which falls back to the Windows black
+        wherever the ancestor chain does not carry the theme foreground. The caret follows the text colour.
+        Views that need these styles explicitly (or inside a local implicit style) use the Skua* keys.
+    -->
+    <Style x:Key="SkuaTextBox" BasedOn="{StaticResource MaterialDesignTextBox}" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource MaterialDesignBody}" />
+    </Style>
+    <Style x:Key="SkuaFloatingHintTextBox" BasedOn="{StaticResource MaterialDesignFloatingHintTextBox}" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource MaterialDesignBody}" />
+    </Style>
+    <Style x:Key="SkuaFilledTextBox" BasedOn="{StaticResource MaterialDesignFilledTextBox}" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource MaterialDesignBody}" />
+    </Style>
+    <Style x:Key="SkuaOutlinedTextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource MaterialDesignBody}" />
+    </Style>
+    <Style x:Key="SkuaDataGridTextColumnEditingStyle" BasedOn="{StaticResource MaterialDesignDataGridTextColumnEditingStyle}" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource MaterialDesignBody}" />
+    </Style>
+    <Style x:Key="SkuaPasswordBox" BasedOn="{StaticResource MaterialDesignPasswordBox}" TargetType="PasswordBox">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource MaterialDesignBody}" />
+    </Style>
+    <Style x:Key="SkuaFloatingHintPasswordBox" BasedOn="{StaticResource MaterialDesignFloatingHintPasswordBox}" TargetType="PasswordBox">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource MaterialDesignBody}" />
+    </Style>
+    <Style x:Key="SkuaComboBox" BasedOn="{StaticResource MaterialDesignComboBox}" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+    </Style>
+    <Style x:Key="SkuaFloatingHintComboBox" BasedOn="{StaticResource MaterialDesignFloatingHintComboBox}" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+    </Style>
+    <Style x:Key="SkuaFilledComboBox" BasedOn="{StaticResource MaterialDesignFilledComboBox}" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+    </Style>
+    <Style x:Key="SkuaDataGridComboBox" BasedOn="{StaticResource MaterialDesignDataGridComboBox}" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+    </Style>
+    <Style x:Key="SkuaFieldComboBox" BasedOn="{StaticResource SkuaComboBox}" TargetType="ComboBox">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="VerticalContentAlignment" Value="Bottom" />
+    </Style>
+
     <Style BasedOn="{StaticResource MaterialDesignListBox}" TargetType="ListBox">
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{DynamicResource PrimaryHueMidBrush}" />
     </Style>
-    <Style BasedOn="{StaticResource MaterialDesignFloatingHintTextBox}" TargetType="TextBox" />
-    <Style BasedOn="{StaticResource MaterialDesignComboBox}" TargetType="ComboBox">
-        <Setter Property="Height" Value="32" />
-        <Setter Property="VerticalContentAlignment" Value="Bottom" />
-    </Style>
+    <Style BasedOn="{StaticResource SkuaFloatingHintTextBox}" TargetType="TextBox" />
+    <Style BasedOn="{StaticResource SkuaPasswordBox}" TargetType="PasswordBox" />
+    <Style BasedOn="{StaticResource SkuaFieldComboBox}" TargetType="ComboBox" />
 </ResourceDictionary>

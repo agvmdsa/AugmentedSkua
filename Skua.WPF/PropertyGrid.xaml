@@ -26,7 +26,7 @@
         <wpf:PropertyGridConverter x:Key="PropertyGridConverter" />
         <Style
             x:Key="ValidationTextBox"
-            BasedOn="{StaticResource MaterialDesignTextBox}"
+            BasedOn="{StaticResource SkuaTextBox}"
             TargetType="{x:Type TextBox}">
             <Setter Property="Validation.ErrorTemplate">
                 <Setter.Value>

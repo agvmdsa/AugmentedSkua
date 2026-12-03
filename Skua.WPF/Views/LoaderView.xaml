@@ -53,7 +53,7 @@
                 Margin="0,0,0,3"
                 materialDesign:HintAssist.Hint="Search"
                 IsEnabled="{Binding IsLoading, Converter={StaticResource InvertBooleanConverter}}"
-                Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                Style="{StaticResource SkuaFloatingHintTextBox}"
                 TextChanged="SearchBox_TextChanged" />
             <ListBox
                 x:Name="QuestIDsListBox"

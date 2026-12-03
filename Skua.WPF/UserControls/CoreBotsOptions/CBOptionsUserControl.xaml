@@ -44,7 +44,7 @@
                         materialDesign:TextFieldAssist.HasFilledTextField="True"
                         materialDesign:TextFieldAssist.TextFieldCornerRadius="0 16 16 0"
                         DockPanel.Dock="Right"
-                        Style="{StaticResource MaterialDesignTextBox}"
+                        Style="{StaticResource SkuaTextBox}"
                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
                         <b:Interaction.Behaviors>
                             <wpf:TextBoxOnlyNumbersBehavior />
@@ -78,7 +78,7 @@
                         materialDesign:TextFieldAssist.HasFilledTextField="True"
                         materialDesign:TextFieldAssist.TextFieldCornerRadius="0 16 16 0"
                         DockPanel.Dock="Right"
-                        Style="{StaticResource MaterialDesignTextBox}"
+                        Style="{StaticResource SkuaTextBox}"
                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
                         <b:Interaction.Behaviors>
                             <wpf:TextBoxSelectAllBehavior />

@@ -33,6 +33,15 @@
                         <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatButton}">
                             <Setter Property="Margin" Value="0,0,6,0" />
                         </Style>
+                        <!-- this bar is always dark, so its inputs use the light foreground of the theme resources in every theme -->
+                        <Style TargetType="TextBox" BasedOn="{StaticResource SkuaFloatingHintTextBox}">
+                            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignDarkForeground}" />
+                            <Setter Property="CaretBrush" Value="{DynamicResource MaterialDesignDarkForeground}" />
+                        </Style>
+                        <Style TargetType="ComboBox" BasedOn="{StaticResource SkuaFieldComboBox}">
+                            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignDarkForeground}" />
+                            <Setter Property="materialDesign:ColorZoneAssist.Mode" Value="Dark" />
+                        </Style>
                     </DockPanel.Resources>
 
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">

@@ -41,7 +41,7 @@
                         materialDesign:TextFieldAssist.TextBoxViewMargin="10 0 0 0"
                         materialDesign:TextFieldAssist.TextFieldCornerRadius="16 0 0 16"
                         DockPanel.Dock="Left"
-                        Style="{StaticResource MaterialDesignTextBox}"
+                        Style="{StaticResource SkuaTextBox}"
                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
                         <b:Interaction.Behaviors>
                             <wpf:TextBoxOnlyNumbersBehavior />
@@ -74,7 +74,7 @@
                         materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
                         materialDesign:TextFieldAssist.HasFilledTextField="True"
                         materialDesign:TextFieldAssist.TextFieldCornerRadius="16 0 0 16"
-                        Style="{StaticResource MaterialDesignTextBox}"
+                        Style="{StaticResource SkuaTextBox}"
                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}">
                         <b:Interaction.Behaviors>
                             <wpf:TextBoxSelectAllBehavior />
@@ -126,7 +126,7 @@
                         materialDesign:TextFieldAssist.TextFieldCornerRadius="16 0 0 16"
                         DockPanel.Dock="Left"
                         MaxLength="3"
-                        Style="{StaticResource MaterialDesignTextBox}"
+                        Style="{StaticResource SkuaTextBox}"
                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
                         <b:Interaction.Behaviors>
                             <wpf:TextBoxOnlyNumbersBehavior />
@@ -160,7 +160,7 @@
                         materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
                         materialDesign:TextFieldAssist.HasFilledTextField="True"
                         materialDesign:TextFieldAssist.TextFieldCornerRadius="16 0 0 16"
-                        Style="{StaticResource MaterialDesignTextBox}"
+                        Style="{StaticResource SkuaTextBox}"
                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}">
                         <b:Interaction.Behaviors>
                             <wpf:TextBoxSelectAllBehavior />

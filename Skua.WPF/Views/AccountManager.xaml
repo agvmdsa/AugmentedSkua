@@ -102,7 +102,7 @@
             Margin="0,0,0,6">
             <Grid>
                 <Grid.Resources>
-                    <Style BasedOn="{StaticResource MaterialDesignFloatingHintTextBox}" TargetType="TextBox" />
+                    <Style BasedOn="{StaticResource SkuaFloatingHintTextBox}" TargetType="TextBox" />
                 </Grid.Resources>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -124,7 +124,7 @@
                     Margin="4,0"
                     materialDesign:HintAssist.Hint="Password"
                     PasswordChanged="PasswordBox_PasswordChanged"
-                    Style="{StaticResource MaterialDesignFloatingHintPasswordBox}" />
+                    Style="{StaticResource SkuaFloatingHintPasswordBox}" />
 
                 <TextBox
                     Grid.Column="2"
@@ -319,7 +319,7 @@
                             SelectionChanged="ColumnsComboBox_SelectionChanged"
                             ToolTip="Grid Columns">
                             <ComboBox.Style>
-                                <Style TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignComboBox}">
+                                <Style TargetType="ComboBox" BasedOn="{StaticResource SkuaComboBox}">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding ShowGridView}" Value="True">
@@ -383,7 +383,7 @@
                                         Margin="0,0,0,8"
                                         materialDesign:HintAssist.Hint="Search tags..."
                                         Text="{Binding TagSearchText, UpdateSourceTrigger=PropertyChanged}"
-                                        Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                                        Style="{StaticResource SkuaOutlinedTextBox}" />
 
                                     <ScrollViewer
                                         Grid.Row="2"
@@ -677,7 +677,7 @@
                     materialDesign:HintAssist.Hint="Login Server"
                     ItemsSource="{Binding ServerList, UpdateSourceTrigger=PropertyChanged}"
                     SelectedItem="{Binding SelectedServer}"
-                    Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                    Style="{StaticResource SkuaFloatingHintComboBox}"
                     ToolTip="Which server to login when launching accounts">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>

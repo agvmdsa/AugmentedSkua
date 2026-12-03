@@ -41,7 +41,7 @@
                 materialDesign:HintAssist.Hint="Server"
                 ItemsSource="{Binding ServerList}"
                 SelectedItem="{Binding SelectedServer}"
-                Style="{StaticResource MaterialDesignFilledComboBox}" />
+                Style="{StaticResource SkuaFilledComboBox}" />
             <Button
                 x:Name="Test"
                 Grid.Column="1"
@@ -75,7 +75,7 @@
             Grid.Column="0"
             Margin="0,0,3,3"
             materialDesign:HintAssist.Hint="Search packets..."
-            Style="{StaticResource MaterialDesignOutlinedTextBox}"
+            Style="{StaticResource SkuaOutlinedTextBox}"
             TextChanged="TextBox_TextChanged" />
         <ScrollViewer
             Grid.Row="1"

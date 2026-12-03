@@ -278,7 +278,7 @@
                 Grid.Column="0"
                 Margin="6,3,3,6"
                 materialDesign:HintAssist.Hint="Class Name"
-                Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                Style="{StaticResource SkuaFloatingHintTextBox}"
                 Text="{Binding CurrentClassName}" />
             <ComboBox
                 Grid.Column="1"
@@ -287,7 +287,7 @@
                 materialDesign:HintAssist.Hint="Class Use Mode"
                 ItemsSource="{Binding ClassUseModes}"
                 SelectedIndex="{Binding SelectedClassUseMode}"
-                Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
+                Style="{StaticResource SkuaFloatingHintComboBox}" />
             <Button
                 Grid.Column="2"
                 Height="auto"

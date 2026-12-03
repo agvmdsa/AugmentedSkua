@@ -47,7 +47,7 @@
                         x:Name="SearchBox"
                         Margin="0,0,3,3"
                         materialDesing:HintAssist.Hint="Search"
-                        Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                        Style="{StaticResource SkuaFloatingHintTextBox}"
                         Text="{Binding SearchText}"
                         TextChanged="SearchBox_TextChanged">
                         <b:Interaction.Behaviors>

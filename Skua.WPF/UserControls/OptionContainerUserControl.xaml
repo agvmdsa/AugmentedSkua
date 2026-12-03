@@ -69,8 +69,8 @@
                         <wpf:ScrollParentBehavior />
                     </i:Interaction.Behaviors>
                     <DataGrid.Resources>
-                        <Style BasedOn="{StaticResource MaterialDesignDataGridTextColumnEditingStyle}" TargetType="TextBox" />
-                        <Style BasedOn="{StaticResource MaterialDesignDataGridComboBox}" TargetType="ComboBox" />
+                        <Style BasedOn="{StaticResource SkuaDataGridTextColumnEditingStyle}" TargetType="TextBox" />
+                        <Style BasedOn="{StaticResource SkuaDataGridComboBox}" TargetType="ComboBox" />
                         <DataTemplate x:Key="EnumTemplate">
                             <ComboBox
                                 HorizontalAlignment="Stretch"

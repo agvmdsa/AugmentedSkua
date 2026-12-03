@@ -22,7 +22,7 @@
             Grid.Row="0"
             Margin="0,0,0,6"
             materialDesign:HintAssist.Hint="Search"
-            Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+            Style="{StaticResource SkuaFloatingHintTextBox}"
             TextChanged="SearchBox_TextChanged" />
         <ListBox
             x:Name="CurrentDropsListBox"

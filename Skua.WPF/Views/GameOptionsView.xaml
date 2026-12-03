@@ -70,7 +70,7 @@
             materialDesign:HintAssist.Hint="Relogin Server"
             ItemsSource="{Binding ServersList}"
             SelectedItem="{Binding SelectedServer}"
-            Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
+            Style="{StaticResource SkuaFloatingHintComboBox}" />
         <DockPanel Grid.Row="3" Margin="6,3,3,6">
             <Button
                 materialDesign:ButtonAssist.CornerRadius="0 2 2 0"

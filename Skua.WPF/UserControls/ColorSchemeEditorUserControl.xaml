@@ -599,7 +599,7 @@
                                 Margin="0,0,6,3"
                                 materialDesign:HintAssist.Hint="Color HEX value"
                                 DockPanel.Dock="Top"
-                                Style="{StaticResource MaterialDesignFilledTextBox}"
+                                Style="{StaticResource SkuaFilledTextBox}"
                                 Text="{Binding Color, ElementName=ColorPicker, UpdateSourceTrigger=PropertyChanged}">
                                 <b:Interaction.Behaviors>
                                     <wpf:TextBoxSelectAllBehavior />

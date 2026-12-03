@@ -22,7 +22,7 @@
         <TextBox
             Margin="6"
             materialDesign:HintAssist.Hint="{Binding TextBoxHint}"
-            Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+            Style="{StaticResource SkuaFloatingHintTextBox}"
             Text="{Binding DialogTextInput}"
             Visibility="{Binding NumberOnly, Converter={StaticResource BooleanToVisibilityConverter}}">
             <b:Interaction.Behaviors>
@@ -32,7 +32,7 @@
         <TextBox
             Margin="6"
             materialDesign:HintAssist.Hint="{Binding TextBoxHint}"
-            Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+            Style="{StaticResource SkuaFloatingHintTextBox}"
             Text="{Binding DialogTextInput}"
             Visibility="{Binding NumberOnly, Converter={StaticResource InverseBoolToVisConverter}}" />
         <Grid>
