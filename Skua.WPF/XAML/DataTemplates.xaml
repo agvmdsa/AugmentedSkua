@@ -141,6 +141,9 @@
     <DataTemplate DataType="{x:Type managerVms:LauncherViewModel}">
         <usercontrols:LauncherUserControl />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type managerVms:AvailabilityViewModel}">
+        <usercontrols:AvailabilityUserControl />
+    </DataTemplate>
     <DataTemplate DataType="{x:Type managerVms:AccountManagerViewModel}">
         <views:AccountManagerView />
     </DataTemplate>

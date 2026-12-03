@@ -18,6 +18,7 @@ internal class SkuaManager
             new("Updates", s.GetRequiredService<ClientUpdatesViewModel>()),
             new("Options", s.GetRequiredService<ManagerOptionsViewModel>()),
             new("Themes", s.GetRequiredService<ApplicationThemesViewModel>()),
+            new("Availability", s.GetRequiredService<AvailabilityViewModel>()),
             new("Goals", s.GetRequiredService<GoalsViewModel>()),
             new("About", s.GetRequiredService<AboutViewModel>()),
             new("Change Logs", s.GetRequiredService<ChangeLogsViewModel>()),

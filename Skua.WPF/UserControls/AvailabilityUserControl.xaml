@@ -1,0 +1,211 @@
+﻿<UserControl
+    x:Class="Skua.WPF.UserControls.AvailabilityUserControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Skua.WPF.UserControls"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vms="clr-namespace:Skua.Core.ViewModels.Manager;assembly=Skua.Core"
+    d:DataContext="{d:DesignInstance vms:AvailabilityViewModel}"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <Style x:Key="MessageTextStyle" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StatusTextStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Available">
+                    <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="AvailableExpected">
+                    <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsStale}" Value="True">
+                    <Setter Property="Opacity" Value="0.6" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Locked">
+                    <Setter Property="Foreground" Value="{DynamicResource SecondaryHueMidBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <!--  Characters found on this PC  -->
+        <DockPanel Grid.Column="0" Margin="6">
+            <TextBlock
+                Margin="0,0,0,6"
+                DockPanel.Dock="Top"
+                FontWeight="SemiBold"
+                Text="Characters" />
+            <ListBox ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="2">
+                            <TextBlock
+                                Text="{Binding Display}"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="{Binding Display}" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="{DynamicResource MaterialDesignBodyLight}"
+                                Text="{Binding StatusText}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!--  Panel and agenda of the selected character  -->
+        <DockPanel Grid.Column="1" Margin="6">
+            <DockPanel Margin="0,0,0,6" DockPanel.Dock="Top">
+                <Button
+                    Margin="6,0,0,0"
+                    Command="{Binding RefreshCommand}"
+                    Content="Refresh"
+                    DockPanel.Dock="Right"
+                    ToolTip="Reads the files again now. The Skua client writes them by itself every few minutes." />
+                <CheckBox
+                    VerticalAlignment="Center"
+                    Content="Show only available"
+                    IsChecked="{Binding ShowOnlyAvailable}"
+                    ToolTip="Hides done, locked and unknown quests from the lists. The counts and the agenda do not change." />
+            </DockPanel>
+            <TextBlock
+                DockPanel.Dock="Top"
+                Style="{StaticResource MessageTextStyle}"
+                Text="{Binding EmptyMessage}" />
+            <TextBlock
+                DockPanel.Dock="Top"
+                Foreground="{DynamicResource MaterialDesignValidationErrorBrush}"
+                Style="{StaticResource MessageTextStyle}"
+                Text="{Binding StatusMessage}" />
+            <TextBlock
+                DockPanel.Dock="Top"
+                Foreground="{DynamicResource MaterialDesignValidationErrorBrush}"
+                Style="{StaticResource MessageTextStyle}"
+                Text="{Binding ZoneMessage}" />
+            <TextBlock
+                DockPanel.Dock="Top"
+                Foreground="{DynamicResource MaterialDesignBodyLight}"
+                Style="{StaticResource MessageTextStyle}"
+                Text="{Binding NextResetText}" />
+            <TextBlock
+                DockPanel.Dock="Top"
+                FontWeight="SemiBold"
+                Style="{StaticResource MessageTextStyle}"
+                Text="{Binding SelectedStatusText}" />
+            <TextBlock
+                DockPanel.Dock="Top"
+                Style="{StaticResource MessageTextStyle}"
+                Text="{Binding SelectedNote}" />
+
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Disabled"
+                Visibility="{Binding HasCharacter, Converter={StaticResource BoolToVis}}"
+                VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Groups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Expander IsExpanded="True">
+                                    <Expander.Header>
+                                        <TextBlock FontSize="15">
+                                            <Run FontWeight="SemiBold" Text="{Binding Name, Mode=OneWay}" />
+                                            <Run Text="{Binding Summary, Mode=OneWay, StringFormat='  {0}'}" />
+                                        </TextBlock>
+                                    </Expander.Header>
+                                    <ItemsControl ItemsSource="{Binding Rows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border
+                                                    Padding="6,3"
+                                                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                                    BorderThickness="0,0,0,1">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="2*" MinWidth="120" />
+                                                            <ColumnDefinition Width="1.5*" MinWidth="110" />
+                                                            <ColumnDefinition Width="2*" MinWidth="120" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="90" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Grid.Column="0">
+                                                            <TextBlock
+                                                                Text="{Binding Name}"
+                                                                TextTrimming="CharacterEllipsis"
+                                                                ToolTip="{Binding Name}" />
+                                                            <TextBlock
+                                                                FontSize="11"
+                                                                Foreground="{DynamicResource MaterialDesignBodyLight}"
+                                                                Text="{Binding Kind}" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1">
+                                                            <TextBlock Style="{StaticResource StatusTextStyle}" Text="{Binding StatusText}" />
+                                                            <TextBlock
+                                                                FontSize="11"
+                                                                Foreground="{DynamicResource MaterialDesignBodyLight}"
+                                                                Style="{StaticResource MessageTextStyle}"
+                                                                Text="{Binding ReasonText}" />
+                                                        </StackPanel>
+                                                        <TextBlock
+                                                            Grid.Column="2"
+                                                            FontSize="12"
+                                                            Text="{Binding AvailableAtText}"
+                                                            TextWrapping="Wrap" />
+                                                        <TextBlock
+                                                            Grid.Column="3"
+                                                            HorizontalAlignment="Right"
+                                                            Text="{Binding CountdownText}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Expander Header="Next 7 days" IsExpanded="True">
+                        <ItemsControl ItemsSource="{Binding Agenda}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="6,3">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                                        <ItemsControl ItemsSource="{Binding Entries}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Margin="12,0,0,0" TextWrapping="Wrap">
+                                                        <Run Text="{Binding Time, Mode=OneWay}" />
+                                                        <Run Text="{Binding Text, Mode=OneWay, StringFormat=': {0}'}" />
+                                                    </TextBlock>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>
